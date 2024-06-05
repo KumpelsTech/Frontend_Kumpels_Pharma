@@ -1,0 +1,61 @@
+.wrapper {
+    width: 100vw;
+    height: 100vh;
+    background-image: url("/assets/background-image.jpg");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center; 
+    overflow: auto;
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+}
+
+.wrapper .overlay .wrapper__logo {
+    max-width: 700px;
+    width: 100%;
+    text-align: center;
+    margin: 50px;
+}
+
+.wrapper .overlay .wrapper__logo img{
+    width: 50%;
+    min-width: 220px;
+}
+
+.wrapper .overlay .wrapper__auth {
+    background-color: #ffffffbd;
+    width: 25%;
+    max-width: 450px;
+    min-width: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border-radius: 10px;
+    padding: 60px;
+}
+
+.wrapper .overlay .wrapper__auth button[type=submit] {
+  margin: 0 auto;
+  background-color: #000b86de;
+  color: #fff;
+  position: relative;
+  border-radius: 20px;
+  padding: 10px;
+  width: 100%;
+  text-align: center;
+}
+
+.wrapper .overlay .wrapper__auth button[type=submit]:hover {
+    opacity: .8;
+}
