@@ -35,7 +35,7 @@ export const AuthContextProvider = (props: AuthProviderProps) => {
     const user = localStorage.getItem("control");
     if (user) {
       const data: UserData = jwtDecode(user);
-      const userData: UserData = { authTokenAccess: JSON.parse(user), id: data.id, role: data.role, permissions: data.permissions };
+      const userData: UserData = { authTokenAccess: JSON.parse(user), id: data.id, role: data.role, permissions: data.permissions, name: data.name };
       authDispatch({ type: AuthActionEnum.LOG_IN, payload: userData });
     }
     setContextLoaded(true);
@@ -45,14 +45,16 @@ export const AuthContextProvider = (props: AuthProviderProps) => {
     (props: UserData) => {
       const { authTokenAccess } = props;
       const data: UserData = jwtDecode(authTokenAccess);
-      
+
       authDispatch({
         type: AuthActionEnum.LOG_IN,
         payload: {
           authTokenAccess,
           role: data.role,
           permissions: data.permissions,
-          id: data.id
+          id: data.id,
+          name: data.name
+
         },
       });
       navigate("/");

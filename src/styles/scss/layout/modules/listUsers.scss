@@ -1,0 +1,40 @@
+@import '../../components/formAlerts.scss';
+
+.table-container {
+    position: relative;
+}
+
+.container__alerts {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+
+    .btn__alert {
+        background-color: $secondary-alternative-color;
+        color: $secondary-color-text;
+        border: none;
+        padding: 10px 20px 10px 20px;
+        font-size: 1.2rem;
+        box-shadow: none;
+        border-radius: 20px;
+    }
+}
+
+.paginator-container {
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+
+    button {
+        border-radius: 5px;
+        height: 40px;
+        margin: 2px;
+        font-weight: 600;
+    }
+
+    .p-highlight {
+        background-color: $primary-color;
+        color: $secondary-color-text;
+
+    }
+}

@@ -43,6 +43,6 @@ addLocale('es', {
     dateIs: 'La fecha es',
     dateIsNot: 'La fecha no es',
     dateBefore: 'La fecha es antes de',
-    dateAfter: 'La fecha es después de',
+    dateAfter: 'La fecha es después de'
     
 });

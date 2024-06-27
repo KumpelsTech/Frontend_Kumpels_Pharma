@@ -1,32 +1,28 @@
-export interface patientsList {
-    page: number;
-    pageSize: number;
-    filters?: [];
-}
-
 
 export interface patient {
     code: string;
+    patient_code: string;
     row_number: string;
-    discharge_date: null;
+    period_end: null;
     t_identification: string;
     identification: string;
     first_name: string;
     last_name: string;
-    hc: string;
-    episode: string;
+    history_clinic: string;
+    code_episode: string;
     bed: string;
-    date_of_entry: string;
+    period_start: string;
     birth_date: string;
     sex: string;
     name: string;
     age: string;
     isActive: boolean;
     identificationFormat: string;
-    alerts: number | null;
+    alerts: number;
 }
 
 export interface tableListPatient {
+    patient_code: string;
     code: string,
     isActive: boolean,
     identification: string,
@@ -38,55 +34,89 @@ export interface tableListPatient {
     age: number,
     dateIng: string,
     dateEg: string
-    alerts: number,
+    alerts: number
 }
 
 export interface patientsData {
     totalPatients: number;
+    totalPatientsActive: number;
     patients: [patient]
 }
 
 
-export type PatientDetails = {
-    data?: Data;
-    alerts?: string;
-    age?: number;
+export interface DetailsPatientI {
+    epId: string;
+    alerts: string;
+    age: number;
     name: string;
+    sex: string;
     identificationFormat: string;
-    birth_date: string;
-    date_of_entry?: string;
-    discharge_date?: string;
-    p_diagnostic?: Diagnostic[];
-    s_diagnostic?: Diagnostic[];
-    allergies?: Allergies[];
+    birthDateFormatted: string;
+    data: Data;
+    diagnosis: Diagnosis[];
+    allergies: Allergy[];
 }
 
-export type Data = {
-    Bed?: null;
-    sex?: string;
-    episode: string;
-    identification?: string;
-    medical_services?: MedicalService[];
+export interface Allergy {
+    observation: string;
+    code: string;
+    atc_medications: AtcMedications;
 }
 
-export type MedicalService = {
-    name_doctor?: string;
-    specialty?: Specialty;
+export interface AtcMedications {
+    translations: string;
 }
 
-export type Specialty = {
+export interface Data {
+    medical_service: MedicalService;
+    period_start_format: string;
+    period_end_format: string;
+}
+
+export interface MedicalService {
+    id: string;
+    history_clinic: string;
+    episode_of_cares: EpisodeOfCare[];
+}
+
+export interface EpisodeOfCare {
+    name_doctor: string;
+    bed: string;
+    period_start: Date;
+    period_end: Date;
+    specialty: Specialty;
+    code_episode: string;
+}
+
+export interface Specialty {
+    name: string;
+}
+
+export interface Diagnosis {
+    date_report: Date;
+    rank_report: string;
+    observations: null;
+    diagnosis_code: DiagnosisCode;
+}
+
+export interface DiagnosisCode {
+    code: string;
+    translations: string;
+}
+
+export interface DataPatientSearch {
+    uuid: string;
+    id_episode_search: string;
+    name: string;
+    hc: string;
+    bed: string;
+    ep: string;
+    code_episode_of_care: string
+}
+
+export interface CritSearch {
     name?: string;
-}
-
-export type Diagnostic = {
-    code?: string;
-    detection_date?: Date;
-    status?: string;
-    description?: null;
-}
-
-
-export type Allergies = {
-    code?: string;
-    description?: null;
+    hc?: string;
+    bed?: string;
+    ep?: string;
 }

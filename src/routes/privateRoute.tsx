@@ -7,10 +7,11 @@ interface PrivateRouteProps {
 }
 
 const PrivateRoute: React.FC<PrivateRouteProps> = ({ children }) => {
+  
   const { authState } = useContext(AuthContext);
 
   if (!authState.isLoggedIn) {
-    return <Navigate to="/auth" replace />;
+    return <Navigate to="/auth/sign-in" replace />;
   }
 
   return <>{children}</>;

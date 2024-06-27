@@ -10,6 +10,7 @@ export type AuthAction = {
     id?: string;
     role?: string;
     permissions?: string;
+    name?: string;
   }
 } | {
   type: AuthActionEnum.LOG_OUT,

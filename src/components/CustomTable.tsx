@@ -1,175 +1,89 @@
-import * as React from 'react';
-import Box from '@mui/material/Box';
-import Collapse from '@mui/material/Collapse';
-import IconButton from '@mui/material/IconButton';
+import React from 'react';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
-import Typography from '@mui/material/Typography';
-import Paper from '@mui/material/Paper';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+import { Skeleton } from 'primereact/skeleton';
+import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
+import Tooltip from '@mui/material/Tooltip';
+import { TableProps } from '../interfaces/componentsInterface';
+import Zoom from '@mui/material/Zoom';
+const CustomTable: React.FC<TableProps> = ({ title, columns, rows, loading }) => {
 
-function createData(
-  name: string,
-  presentation: string,
-  code: string,
-  potency: number,
-  quantity: number,
-  doseFrequency: string,
-  via: string,
-  date: string,
-  alerts: string[]
-) {
-  return {
-    name,
-    presentation,
-    code,
-    potency,
-    quantity,
-    doseFrequency,
-    via,
-    date,
-    alerts,
-    history: [
-      {
-        date: '2020-01-05',
-        customerId: '11091700',
-        amount: 3,
-      },
-      {
-        date: '2020-01-02',
-        customerId: 'Anonymous',
-        amount: 1,
-      },
-    ],
+  const renderCellContent = (rowIndex: number, column: any) => {
+    if (loading) {
+      return <Skeleton width="100%" height="1rem" />;
+    }
+
+    const value = rows[rowIndex][column.key];
+    const date = rows[rowIndex][`${column.key}_date`];
+    let icon = null;
+
+    if (rows.length > 1 && column.key === "currentWeight") {
+      const postValue = rows[rowIndex + 1]?.[column.key];
+      if (postValue !== undefined) {
+        if (value > postValue) {
+          icon = <ArrowUpwardIcon style={{ color: 'green' }} />;
+        } else if (value < postValue) {
+          icon = <ArrowDownwardIcon style={{ color: 'red' }} />;
+        }
+      }
+    }
+
+    return (
+      <div style={{ display: 'flex', alignItems: 'center' }}>
+        <Tooltip
+          TransitionComponent={Zoom}
+          title={`${date || 'Sin fecha'}`}
+          placement="top"
+        >
+          <p>
+            {value}
+          </p>
+        </Tooltip>
+        {icon}
+      </div>
+    );
   };
-}
-
-function Row(props: { row: ReturnType<typeof createData> }) {
-  const { row } = props;
-  const [open, setOpen] = React.useState(false);
 
   return (
-    <React.Fragment>
-      <TableRow sx={{ '& > *': { borderBottom: 'unset' } }}>
-        <TableCell>
-          <IconButton
-            aria-label="expand row"
-            size="small"
-            onClick={() => setOpen(!open)}
-          >
-            {open ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
-          </IconButton>
-        </TableCell>
-        <TableCell component="th" scope="row">
-          {row.name}
-        </TableCell>
-        <TableCell align="right">{row.presentation}</TableCell>
-        <TableCell align="right">{row.code}</TableCell>
-        <TableCell align="right">{row.potency}</TableCell>
-        <TableCell align="right">{row.quantity}</TableCell>
-        <TableCell align="right">{row.doseFrequency}</TableCell>
-        <TableCell align="right">{row.via}</TableCell>
-        <TableCell align="right">{row.date}</TableCell>
-        <TableCell align="right">{row.alerts.join(', ')}</TableCell>
-      </TableRow>
-      <TableRow>
-        <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={10}>
-          <Collapse in={open} timeout="auto" unmountOnExit>
-            <Box sx={{ margin: 1 }}>
-              <Typography variant="h6" gutterBottom component="div">
-                History
-              </Typography>
-              <Table size="small" aria-label="purchases">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>
-                      <IconButton
-                        aria-label="expand row"
-                        size="small"
-                        onClick={() => setOpen(!open)}
-                      >
-                        {open ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
-                      </IconButton>
-                    </TableCell>
-                    <TableCell component="th" scope="row">
-                      {row.name}
-                    </TableCell>
-                    <TableCell align="right">{row.presentation}</TableCell>
-                    <TableCell align="right">{row.code}</TableCell>
-                    <TableCell align="right">{row.potency}</TableCell>
-                    <TableCell align="right">{row.quantity}</TableCell>
-                    <TableCell align="right">{row.doseFrequency}</TableCell>
-                    <TableCell align="right">{row.via}</TableCell>
-                    <TableCell align="right">{row.date}</TableCell>
-                    <TableCell align="right">{row.alerts.join(', ')}</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  <TableCell>
-                    <IconButton
-                      aria-label="expand row"
-                      size="small"
-                      onClick={() => setOpen(!open)}
-                    >
-                      {open ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
-                    </IconButton>
+    <div className='wrapper__paraclinical__first_section'>
+      <h4>{title}</h4>
+      <div className='wrapper__table'>
+        <Table sx={{ minWidth: 650 }} size="small">
+          <TableHead>
+            <TableRow>
+              {columns.map((column, index) => (
+                <TableCell key={index}>{column.label}</TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {rows.map((_, rowIndex) => (
+              <TableRow key={rowIndex}>
+                {columns.map((column, colIndex) => (
+                  <TableCell key={colIndex}>
+                    {renderCellContent(rowIndex, column)}
                   </TableCell>
-                  <TableCell component="th" scope="row">
-                    {row.name}
+                ))}
+              </TableRow>
+            ))}
+            {loading && Array.from({ length: 5 }).map((_, rowIndex) => (
+              <TableRow key={`skeleton-${rowIndex}`}>
+                {columns.map((_, colIndex) => (
+                  <TableCell key={colIndex} align={colIndex > 0 ? "right" : "left"}>
+                    <Skeleton width="100%" height="1rem" />
                   </TableCell>
-                  <TableCell align="right">{row.presentation}</TableCell>
-                  <TableCell align="right">{row.code}</TableCell>
-                  <TableCell align="right">{row.potency}</TableCell>
-                  <TableCell align="right">{row.quantity}</TableCell>
-                  <TableCell align="right">{row.doseFrequency}</TableCell>
-                  <TableCell align="right">{row.via}</TableCell>
-                  <TableCell align="right">{row.date}</TableCell>
-                  <TableCell align="right">{row.alerts.join(', ')}</TableCell>
-                </TableBody>
-              </Table>
-            </Box>
-          </Collapse>
-        </TableCell>
-      </TableRow>
-    </React.Fragment>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
   );
-}
+};
 
-const rows = [
-  createData('Medicamento A', 'Presentación A', '123ABC', 10, 100, 'Cada 8 horas', 'Oral', '2024-06-03', ['Alerta 1', 'Alerta 2']),
-  createData('Medicamento B', 'Presentación B', '456DEF', 20, 50, 'Cada 12 horas', 'Intravenosa', '2024-06-03', ['Alerta 3']),
-  // Agrega más datos según sea necesario
-];
-
-export default function CustomTable() {
-  return (
-    <TableContainer component={Paper}>
-      <Table aria-label="collapsible table">
-        <TableHead>
-          <TableRow>
-            <TableCell />
-            <TableCell>Nombre</TableCell>
-            <TableCell>Presentación</TableCell>
-            <TableCell>Código</TableCell>
-            <TableCell>Potencia</TableCell>
-            <TableCell>Cantidad</TableCell>
-            <TableCell>Dosis/Frecuencia</TableCell>
-            <TableCell>Vía</TableCell>
-            <TableCell>Fecha</TableCell>
-            <TableCell>Alertas</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {rows.map((row) => (
-            <Row key={row.name} row={row} />
-          ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
-  );
-}
+export default CustomTable;

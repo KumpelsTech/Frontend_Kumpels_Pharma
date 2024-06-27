@@ -1,0 +1,21 @@
+@import '../../utils/mixins.scss';
+
+.wrapper__paraclinical {
+    overflow: hidden;
+
+    &__first_section {
+        margin-top: 10px;
+
+        .wrapper__table {
+            @include custom-scrollbar();
+            border: 1px solid $third-alternative-color;
+            overflow-x: auto;
+            padding: 15px;
+            border-radius: 10px;
+            padding-left: 0px;
+            padding-right: 0px;
+            padding-bottom: 0px;
+
+        }
+    }
+}

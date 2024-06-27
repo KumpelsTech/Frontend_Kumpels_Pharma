@@ -3,6 +3,7 @@ import '../styles/css/stylesComponents/table.css';
 import { DataGridCustomProps } from '../interfaces/componentsInterface';
 import '../config/localeconfig'
 import { locale } from 'primereact/api';
+import { DataGrid } from '@mui/x-data-grid';
 
 export const DataGridCustom: React.FC<DataGridCustomProps> = ({ data, page, pageSize, rowCount, onPageChange, onPageSizeChange }) => {
   const { columns, rows } = data;

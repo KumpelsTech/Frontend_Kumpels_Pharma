@@ -3,6 +3,12 @@ export interface userLogin {
 	password: string;
 }
 
+export interface userPassword {
+	password: string;
+	confirmPassword: string;
+}
+
+
 export type SearchResponse = {
 	respFormat: [{
 		name?: string;

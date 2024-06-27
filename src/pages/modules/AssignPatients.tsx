@@ -7,10 +7,10 @@ import '../../config/localeconfig';
 import { locale } from 'primereact/api';
 
 interface AssignPatientsProps {
-	codeService: string;
+	codeEp: string;
 }
 
-export const AssignPatients: React.FC<AssignPatientsProps> = ({ codeService }) => {
+export const AssignPatients: React.FC<AssignPatientsProps> = ({ codeEp }) => {
 	locale('es');
 
 	const [options, setOptions] = useState<any[]>([]);
@@ -23,7 +23,7 @@ export const AssignPatients: React.FC<AssignPatientsProps> = ({ codeService }) =
 	useEffect(() => {
 		const fetchPharmacistsData = async () => {
 			setLoadingGl(true);
-			const resp = await fetchPharmacists('pharmacist/get-pharmacists', 'POST', undefined, { uuid: codeService });
+			const resp = await fetchPharmacists('pharmacist/get-pharmacists', 'POST', undefined, { uuid: codeEp });
 			if (resp) {
 				const formattedOptions = resp.respFormat.map((item) => ({
 					name: item.name,
@@ -36,7 +36,7 @@ export const AssignPatients: React.FC<AssignPatientsProps> = ({ codeService }) =
 			setLoadingGl(false);
 		};
 		fetchPharmacistsData();
-	}, [codeService, fetchPharmacists]);
+	}, [codeEp, fetchPharmacists]);
 
 	const handleSelectionChange = async (e: any) => {
 		const changedOption = options.find(option => selectedOptions.includes(option) !== e.value.includes(option));
@@ -46,7 +46,7 @@ export const AssignPatients: React.FC<AssignPatientsProps> = ({ codeService }) =
 			const { code } = changedOption;
 			const isSelected = e.value.includes(changedOption);
 
-			const resp = await assignPharmacist('pharmacist/assign-pharmacists', 'PATCH', undefined, { codeService: codeService, codeUser: code, status: isSelected });
+			const resp = await assignPharmacist('pharmacist/assign-pharmacists', 'PATCH', undefined, { codeService: codeEp, codeUser: code, status: isSelected });
 
 			if (resp) {
 				setSelectedOptions(e.value);

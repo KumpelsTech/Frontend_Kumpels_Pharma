@@ -1,16 +1,29 @@
-import { ReactNode, useContext } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
-import { routes, RouteI } from "./routes.tsx";
-import AuthContext from "../hooks/auth/authContextProvider.tsx";
-import PrivateRoute from "./privateRoute.tsx";
+import { useContext } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { routes, RouteI } from './routes.tsx';
+import AuthContext from '../hooks/auth/authContextProvider.tsx';
+import PrivateRoute from './privateRoute.tsx';
 
-const renderRoutes = (routes: RouteI[]): ReactNode => {
+const renderRoutes = (routes: RouteI[]): JSX.Element[] => {
   const { authState } = useContext(AuthContext);
   return routes.map(({ path, Component, children }) => (
-
-    <Route key={path} path={path} element={
-      path === '/auth' ? (!authState.isLoggedIn ? <Component /> : <Navigate to={'/'}></Navigate>) : <PrivateRoute><Component /></PrivateRoute>
-    }>
+    <Route
+      key={path}
+      path={path}
+      element={
+        path === '/auth' || path === '/reset-password/:token' || path === 'forgot-password' || path === 'sign-in'  ? (
+          !authState.isLoggedIn ? (
+            <Component />
+          ) : (
+            <Navigate to={'/'} />
+          )
+        ) : (
+          <PrivateRoute>
+            <Component />
+          </PrivateRoute>
+        )
+      }
+    >
       {children && renderRoutes(children)}
       {path === '/' && <Route index element={<Navigate to="list-users" />} />}
     </Route>
@@ -22,10 +35,10 @@ const Navigation = () => {
 
   return (
     <Routes>
+      <Route path="/auth" element={<Navigate to={authState.isLoggedIn ? '/' : '/auth/sign-in'} />} />
       {renderRoutes(routes)}
-      <Route path="/*" element={<Navigate to={authState.isLoggedIn ? '/' : '/auth'} replace />} />
+      <Route path="/*" element={<Navigate to={authState.isLoggedIn ? '/' : '/auth/sign-in'} />} />
     </Routes>
-
   );
 };
 

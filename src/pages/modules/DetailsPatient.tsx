@@ -1,12 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext, useMemo } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import AccordionOptions from '../../components/AccordionOptions';
 import Navigate from '../../components/Navigate';
-import '../../styles/css/infoPatient.css';
-import 'primeicons/primeicons.css';
 import { CodeBody } from '../../interfaces/componentsInterface';
-import { PatientDetails } from '../../interfaces/patientsInterface';
+import { DetailsPatientI } from '../../interfaces/patientsInterface';
 import { useFetch } from '../../hooks/useFetch';
+import Skeleton from '@mui/material/Skeleton';
+import { useUserContext } from '../../hooks/contextProviderDetailsPatient';
+import AuthContext from '../../hooks/auth/authContextProvider';
+import { AssignPatients } from './AssignPatients';
+import { AutoAssignPatients } from './AutoAssignPatient';
 
 const tabLabels = [
     "Medicamentos",
@@ -19,48 +22,49 @@ const tabLabels = [
 const tabPaths = [
     "medicines",
     "paraclinical",
-    "alertas",
+    "alerts",
     "intervenciones",
-    "historial"
+    "history"
 ];
 
 const getContentBasedOnColor = (numAlerts: number) => {
     let content = '';
     let background;
-    let border;
+    let color;
 
     if (numAlerts > 10) {
         content = 'Muy alto';
-        background = '#FCAEAE';
-        border = '3px solid #FF8989';
+        background = '#E13939';
+        color = '#FFF';
     } else if (numAlerts >= 1 && numAlerts <= 9) {
         content = 'Medio';
-        background = '#FFEE93';
-        border = '3px solid #F5D782';
+        background = '#FFC728';
+        color = '#FFF';
     } else {
         content = 'Sin riesgo';
-        background = '#C6EBC5';
-        border = '3px solid #A1C398'
+        background = '#48C140';
+        color = '#FFF';
     }
 
-    return <div className='alert__card' style={{ background, border }}>{content}</div>;
+    return <div className='alert__card' style={{ background, color }}>{content}</div>;
 };
 
 const DetailsPatient = () => {
-
-    const { fetchData, loading } = useFetch<CodeBody, PatientDetails>();
-
+    const { fetchData, loading } = useFetch<CodeBody, DetailsPatientI>();
     const [activeTab, setActiveTab] = useState(0);
-
-    const [userData, setUserData] = useState<PatientDetails>();
-
+    const [loadingData, setLoadingData] = useState(false);
+    const [userData, setUserData] = useState<DetailsPatientI>();
     const navigate = useNavigate();
-
     const location = useLocation();
+    const { userId } = useUserContext();
+    const { authState } = useContext(AuthContext);
 
     useEffect(() => {
+        const uuid = userId;
+
         if (location.pathname === '/details-patient') {
             navigate('medicines');
+            setActiveTab(0);
         } else {
             const currentTab = tabPaths.indexOf(location.pathname.split('/').pop() || '');
             if (currentTab !== -1) {
@@ -68,158 +72,232 @@ const DetailsPatient = () => {
             }
         }
 
-        const fetchDataF = async () => {
-            const resp = await fetchData('patients/details-patients', 'POST', undefined, { uuid: '2043e95b-6af1-455b-9db0-4e69153f3f0c' });
+        if (uuid) {
+            const fetchDataF = async () => {
+                const resp = await fetchData('patients/details-patients', 'POST', undefined, { uuid });
+                if (resp) {
+                    setUserData(resp);
+                    setLoadingData(true);
+                    sessionStorage.setItem('codeEp', uuid);
+                }
+            };
+            fetchDataF();
+        } else {
+            navigate('/');
+        }
 
-            if (resp) {
-                setUserData(resp);
-            }
-        };
+    }, [userId]);
 
-        fetchDataF();
-
-    }, [location.pathname, navigate, fetchData]);
-
-    const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
+    const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
         setActiveTab(newValue);
         navigate(tabPaths[newValue]);
     };
 
+    const patientInfo = useMemo(() => (
+        <>
+            <div className='contain-column'>
+                <p>Identificación</p>
+                {userData?.identificationFormat || <span>Sin datos</span>}
+            </div>
+            <br />
+            <div className='contain-column'>
+                <p>Médico responsable</p>
+                {userData?.data.medical_service.episode_of_cares[0].name_doctor || <span>Sin datos</span>}
+            </div>
+            <br />
+            <div className='contain-column'>
+                <p>Farmacéutico a cargo</p>
+                <div>
+                    {authState.role === 'SuperUser' ? (
+                        userData ? (
+                            <AssignPatients codeEp={userData.epId} />
+                        ) : (
+                            <div style={{ fontSize: '0.8rem', color: '#f28482', textAlign: 'center' }}>Sin servicio médico disponible</div>
+                        )
+                    ) : (
+                        userData?.epId ? (
+                            <AutoAssignPatients codeService={userData.epId} />
+                        ) : (
+                            <div style={{ fontSize: '0.8rem', color: '#f28482', textAlign: 'center' }}>Sin servicio médico disponible</div>
+                        )
+                    )}
+                </div>
+            </div>
+            <br />
+            <div className='contain-row'>
+                <div>
+                    <p>Especialidad</p>
+                    {userData?.data?.medical_service.episode_of_cares[0].specialty.name || <span>Sin datos</span>}
+                </div>
+                <div>
+                    <p>Cama</p>
+                    {userData?.data.medical_service.episode_of_cares[0].bed || <span>Sin datos</span>}
+                </div>
+            </div>
+            <br />
+            <div className='contain-row'>
+                <div>
+                    <p>Fecha de nacimiento</p>
+                    {userData?.birthDateFormatted || <span>Sin datos</span>}
+                </div>
+                <div>
+                    <p>Edad</p>
+                    {userData?.age || <span>Sin datos</span>}
+                </div>
+                <div>
+                    <p>Sexo</p>
+                    {userData?.sex || <span>Sin datos</span>}
+                </div>
+            </div>
+            <br />
+            <div className='contain-row'>
+                <div>
+                    <p>Fecha de ingreso</p>
+                    {userData?.data.period_start_format || <span>Sin datos</span>}
+                </div>
+                <div>
+                    <p>Fecha de salida</p>
+                    {userData?.data.period_end_format || <span>Sin datos</span>}
+                </div>
+            </div>
+            <br />
+        </>
+    ), [userData, authState.role]);
+
+
     return (
         <div className='wrapper__info__patient'>
             <section className='section__header'>
-                <div>
-                    <h4>{userData?.name}</h4>
-                    <span>Episodio: <strong>{userData?.data?.episode}</strong></span>
-                </div>
-
-                {getContentBasedOnColor(userData?.alerts ? parseInt(userData.alerts) : 0)}
-
+                {!loading && loadingData ? (
+                    <div>
+                        <h4 style={{ zIndex: '3', color: '#333' }}>{userData?.name}</h4>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                            <span style={{ zIndex: '3', color: '#333' }}>
+                                Episodio: <strong>{userData?.data?.medical_service?.episode_of_cares?.[0]?.code_episode}</strong>
+                            </span>
+                            {getContentBasedOnColor(userData?.alerts ? parseInt(userData.alerts) : 0)}
+                        </div>
+                    </div>
+                ) : (
+                    <div style={{ width: '100%' }}>
+                        <Skeleton width='100%' />
+                        <Skeleton width='100%' />
+                        <Skeleton width='100%' />
+                    </div>
+                )}
             </section>
+
             <section className='section__info__patient'>
                 <div className='title'>
                     <span>Información del paciente</span>
                 </div>
                 <AccordionOptions
-                    title={<><i className='pi pi-user-edit icon'></i> Datos del paciente</>}
+                    title={<><i className="fa-solid fa-hospital-user icon"></i> Datos del paciente</>}
                     content={
-                        <>
-                            <div>
-                                <p>Identificación</p>
-                                {userData?.identificationFormat}
-                            </div>
-                            <br />
-                            <div>
-                                <p>Médico responsable</p>
-                                {userData?.data?.medical_services?.[0]?.name_doctor || <span>Sin datos</span>}
-                            </div>
-                            <br />
-                            <div>
-                                <p>Farmacéutico a cargo</p>
-                                <span>sdad</span>
-                            </div>
-                            <br />
-                            <div className='contain-row'>
-                                <div>
-                                    <p>Especialidad</p>
-                                    {userData?.data?.medical_services?.[0]?.specialty?.name || <span>Sin datos</span>}
+                        loading ? (
+                            <>
+                                <Skeleton width="100%" height={30} />
+                                <br />
+                                <Skeleton width="100%" height={30} />
+                                <br />
+                                <Skeleton width="100%" height={30} />
+                                <br />
+                                <div className='contain-row'>
+                                    <Skeleton width="45%" height={30} />
+                                    <Skeleton width="45%" height={30} />
                                 </div>
-                                <div>
-                                    <p>Cama</p>
-                                    {userData?.data?.Bed || <span>Sin datos</span>}
+                                <br />
+                                <div className='contain-row'>
+                                    <Skeleton width="30%" height={30} />
+                                    <Skeleton width="30%" height={30} />
+                                    <Skeleton width="30%" height={30} />
                                 </div>
+                                <br />
+                                <div className='contain-row'>
+                                    <Skeleton width="45%" height={30} />
+                                    <Skeleton width="45%" height={30} />
+                                </div>
+                                <br />
+                            </>
+                        ) : (
+                            patientInfo
+                        )
+                    }
+                />
+                <AccordionOptions
+                    title={<><i className="fa-solid fa-file-medical icon"></i> Diagnóstico principal</>}
+                    content={
+                        loading ? <Skeleton width="100%" height={30} /> :
+                            <div className='column-container'>
+                                {userData?.diagnosis && userData.diagnosis
+                                    .filter(item => item.rank_report === 'principal')
+                                    .map((item, index) => (
+                                        <div key={index} className='contain-diagnostic'>
+                                            <div className='content-diagnostic'>
+                                                <span>{item.diagnosis_code.code}</span>
+                                            </div>
+                                            <div className='description'>
+                                                <p>{item.diagnosis_code.translations}</p>
+                                            </div>
+                                            <div className='extra-column'>
+                                                <p>{item.date_report.toString()}</p>
+                                            </div>
+                                        </div>
+                                    ))}
                             </div>
-                            <br />
+                    }
+                />
 
-                            <br />
-                            <div className='contain-row'>
-                                <div>
-                                    <p>Fecha de nacimiento</p>
-                                    {userData?.birth_date}
-                                </div>
-                                <div>
-                                    <p>Edad</p>
-                                    {userData?.age || <span>Sin datos</span>}
-                                </div>
-                                <div>
-                                    <p>Sexo</p>
-                                    {userData?.data?.sex || <span>Sin datos</span>}
-                                </div>
+                <AccordionOptions
+                    title={<><i className="fa-solid fa-file-waveform icon"></i> Diagnóstico secundario</>}
+                    content={
+                        loading ? <Skeleton width="100%" height={30} /> :
+                            <div className='column-container'>
+                                {userData?.diagnosis && userData.diagnosis
+                                    .filter(item => item.rank_report === 'secondary')
+                                    .map((item, index) => (
+                                        <div key={index} className='contain-diagnostic'>
+                                            <div className='content-diagnostic'>
+                                                <span>{item.diagnosis_code.code}</span>
+                                            </div>
+                                            <div className='description'>
+                                                <p>{item.diagnosis_code.translations}</p>
+                                            </div>
+                                            <div className='extra-column'>
+                                                <p>{item.date_report.toString()}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                            </div>
+                    }
+                />
 
-                            </div>
-                            <br />
-                            <div className='contain-row'>
-                                <div>
-                                    <p>Fecha de ingreso</p>
-                                    {userData?.date_of_entry || <span>Sin datos</span>}
-                                </div>
-                                <div>
-                                    <p>Fecha de salida</p>
-                                    {userData?.discharge_date || <span>Sin datos</span>}
-                                </div>
-                            </div>
-                            <br />
-                        </>
-                    }
-                />
                 <AccordionOptions
-                    title={<><i className='pi pi-calendar icon'></i> Diagnóstico principal</>}
+                    title={<><i className="fa-solid fa-droplet-slash icon"></i>Alergias</>}
                     content={
-                        <>
-                            {userData?.p_diagnostic && userData.p_diagnostic.map((item, index) => (
-                                <div key={index} className='contain-diagnostic'>
-                                    <div className='content-diagnostic'>
-                                        <span>{item.code}</span>
+                        loading ? <Skeleton width="100%" height={30} /> :
+                            <>
+                                {userData?.allergies && userData.allergies.map((item, index) => (
+                                    <div key={index} className='contain-diagnostic'>
+                                        <div className='content-diagnostic'>
+                                            <span>{item.code}</span>
+                                        </div>
+                                        <div className='description'>
+                                            <p>{item.atc_medications.translations ? item.atc_medications.translations : item.observation}</p>
+                                        </div>
                                     </div>
-                                    <div className='description'>
-                                        <p>{item.status}</p>
-                                    </div>
-                                </div>
-                            ))}
-                        </>
-                    }
-                />
-                <AccordionOptions
-                    title={<><i className='pi pi-book icon'></i> Diagnóstico secundario</>}
-                    content={
-                        <>
-                            {userData?.s_diagnostic && userData.s_diagnostic.map((item, index) => (
-                                <div key={index} className='contain-diagnostic'>
-                                    <div className='content-diagnostic'>
-                                        <span>{item.code}</span>
-                                    </div>
-                                    <div className='description'>
-                                        <p>{item.status}</p>
-                                    </div>
-                                </div>
-                            ))}
-                        </>
-                    }
-                />
-                <AccordionOptions
-                    title={<><i className='pi pi-exclamation-triangle icon'></i> Alergias</>}
-                    content={
-                        <>
-                            {userData?.allergies && userData.allergies.map((item, index) => (
-                                <div key={index} className='contain-diagnostic'>
-                                    <div className='content-diagnostic'>
-                                        <span>{item.code}</span>
-                                    </div>
-                                    <div className='description'>
-                                        <p>{item.description}</p>
-                                    </div>
-                                </div>
-                            ))}
-                        </>
+                                ))}
+                            </>
                     }
                 />
             </section>
+
             <section className='section__content__patient'>
                 <section className='section__navigate'>
                     <Navigate value={activeTab} handleChange={handleTabChange} />
                 </section>
                 <div className='title'>
-                    <span>{tabLabels[activeTab]}</span>
+                    {tabLabels[activeTab]}
                 </div>
                 <div>
                     <Outlet />

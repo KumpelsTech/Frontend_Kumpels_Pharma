@@ -7,15 +7,16 @@ export interface AuthState {
   authTokenAccess?: string;
   id?: string;
   role?: string;
-  permissions?: string
-
+  permissions?: string;
+  name?: string;
 }
 
 export interface UserData {
   authTokenAccess: string;
   id?: string
   role?: string;
-  permissions?: string
+  permissions?: string,
+  name?: string
 }
 
 export const defaultAuthState: AuthState = {
@@ -31,7 +32,8 @@ const authReducer: Reducer<AuthState, AuthAction> = (state, action) => {
       authTokenAccess: action.payload.authTokenAccess,
       role: action.payload.role,
       permissions: action.payload.permissions,
-      id: action.payload.id
+      id: action.payload.id,
+      name: action.payload.name
     };
   }
 
@@ -39,7 +41,11 @@ const authReducer: Reducer<AuthState, AuthAction> = (state, action) => {
     localStorage.removeItem("control");
     return defaultAuthState;
   }
+
   return state;
+
 };
+
+
 
 export default authReducer;

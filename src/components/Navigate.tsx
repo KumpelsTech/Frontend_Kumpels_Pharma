@@ -26,11 +26,11 @@ const Navigate: React.FC<NavigateProps> = ({ value, handleChange }) => {
 					},
 				}}
 			>
-				<Tab label="Medicamentos" />
-				<Tab label="Paraclínicos" />
-				<Tab label="Alertas" />
-				<Tab label="Intervenciones" />
-				<Tab label="Historial" />
+				<Tab style={{ display: 'flex', flexDirection: 'row', gap: '10px' }} label="Medicamentos" icon={<i className="fa-solid fa-pills"></i>} />
+				<Tab style={{ display: 'flex', flexDirection: 'row', gap: '10px' }} label="Paraclínicos" icon={<i className="fa-solid fa-heart-pulse"></i>} />
+				<Tab style={{ display: 'flex', flexDirection: 'row', gap: '10px' }} label="Alertas" icon={<i className="fa-solid fa-triangle-exclamation"></i>} />
+				<Tab style={{ display: 'flex', flexDirection: 'row', gap: '10px' }} label="Intervenciones" icon={<i className="fa-solid fa-file-medical"></i>} />
+				<Tab style={{ display: 'flex', flexDirection: 'row', gap: '10px' }} label="Historial" icon={<i className="fa-solid fa-clock-rotate-left"></i>} />
 			</Tabs>
 		</Box>
 	);
