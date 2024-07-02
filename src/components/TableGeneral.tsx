@@ -5,29 +5,27 @@ import { Tooltip } from 'primereact/tooltip';
 import { Paginator, PaginatorCurrentPageReportOptions, PaginatorRowsPerPageDropdownOptions } from 'primereact/paginator';
 import { Dropdown } from 'primereact/dropdown';
 import { Skeleton } from 'primereact/skeleton';
-import { TableDefinitionGeneral } from '../interfaces/componentsInterface';
+import { TableGeneralProps } from '../interfaces/componentsInterface';
 import { Dialog } from 'primereact/dialog';
-import useDebounce from '../hooks/debounse';
+import useDebounce from '../hooks/debounce';
 
-interface MedicationsProps {
-    data: TableDefinitionGeneral;
-    first: number;
-    rows: number;
-    totalRecords: number;
-    onPageChange: (e: { first: number, rows: number }) => void;
-    loading: boolean;
-}
 
-export const TableGeneral: React.FC<MedicationsProps> = ({ data, first, rows, totalRecords, onPageChange, loading }) => {
+/**
+ * Componente TableGeneral
+ * @param {TableGeneralProps} props - Props para el componente TableGeneral
+ */
+export const TableGeneral: React.FC<TableGeneralProps> = ({ data, first, rows, totalRecords, onPageChange, loading }: TableGeneralProps) => {
 
     const [visible, setVisible] = useState(false);
     const [nameMedication, setNameMedication] = useState<string | undefined>();
     const [descriptionMedication, setDescriptionMedication] = useState<string | undefined>();
 
-    const debouncedOnPageChange = useDebounce(onPageChange, 400);
+    // Versión con debounce del manejador onPageChange
+    const debouncedOnPageChange = useDebounce(onPageChange, 100);
 
+    // Configuración del template para el Paginator
     const template2 = {
-        layout: 'RowsPerPageDropdown CurrentPageReport PrevPageLink NextPageLink',
+        layout: 'FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport',
         RowsPerPageDropdown: (options: PaginatorRowsPerPageDropdownOptions) => {
             const dropdownOptions = [
                 { label: 5, value: 5 },
@@ -38,7 +36,7 @@ export const TableGeneral: React.FC<MedicationsProps> = ({ data, first, rows, to
 
             return (
                 <React.Fragment>
-                    <span className="mx-1" style={{ color: 'var(--text-color)', userSelect: 'none' }}>
+                    <span className="mx-1" style={{ color: '#333', userSelect: 'none' }}>
                         Items por página:{' '}
                     </span>
                     <Dropdown value={options.value} options={dropdownOptions} onChange={options.onChange} />
@@ -47,14 +45,45 @@ export const TableGeneral: React.FC<MedicationsProps> = ({ data, first, rows, to
         },
         CurrentPageReport: (options: PaginatorCurrentPageReportOptions) => {
             return (
-                <span style={{ color: 'var(--text-color)', userSelect: 'none', width: '120px', textAlign: 'center' }}>
+                <span style={{ color: '#333', userSelect: 'none', width: '120px', textAlign: 'center' }}>
                     {options.first} - {options.last} de {options.totalRecords}
                 </span>
             );
-        }
+        },
+        FirstPageLink: () => (
+            <button
+                type="button"
+                style={{ color: '#333', margin: '0px 10px 0px 10px' }}
+                onClick={() => debouncedOnPageChange({ first: 0, rows })}
+                disabled={first === 0}
+                className="p-paginator-first p-paginator-element p-link"
+            >
+                <i className="fa-solid fa-angles-left"></i>
+            </button>
+        ),
+        LastPageLink: () => (
+            <button
+                style={{ color: '#333', margin: '0px 10px 0px 10px' }}
+                type="button"
+                onClick={() => {
+                    const totalPages = Math.ceil(totalRecords / rows);
+                    const newFirst = (totalPages - 1) * rows;
+                    debouncedOnPageChange({ first: newFirst, rows });
+                }}
+                disabled={first >= totalRecords - rows}
+                className="p-paginator-last p-paginator-element p-link"
+            >
+                <i className="fa-solid fa-angles-right"></i>
+            </button>
+        )
     };
 
-    const nameBodyTemplate = (rowData: any) => {
+    /**
+     * Template para renderizar la columna de nombre en la tabla
+     * @param {any} rowData - Datos para la fila actual
+     * @returns {JSX.Element} - JSX para renderizar la columna
+     */
+    const nameBodyTemplate = (rowData: any): JSX.Element => {
         return (
             <div style={{ display: 'flex', flexDirection: 'column', width: '20px', maxHeight: '60px' }}>
                 <a onClick={() => {
@@ -66,43 +95,80 @@ export const TableGeneral: React.FC<MedicationsProps> = ({ data, first, rows, to
         );
     };
 
-    const nameBodyTemplateAmount = (rowData: any) => {
-        const [amount, setAmount] = useState(rowData.amount);
+
+    /**
+    * Template para renderizar la columna de estado en la tabla
+    * @param {any} rowData - Datos para la fila actual
+    * @returns {JSX.Element} - JSX para renderizar la columna
+    */
+    const nameBodyTemplateStatus = (rowData: any): JSX.Element => {
+        return (
+            <div style={{ marginLeft: '20px', width: '10px', borderRadius: '50%', height: '10px', backgroundColor: rowData.status === true ? '#48C140' : '#C10000' }}>
+            </div>
+        );
+    };
+
+
+    /**
+     * Template para renderizar la columna de cantidad en la tabla
+     * @param {any} rowData - Datos para la fila actual
+     * @returns {JSX.Element} - JSX para renderizar la columna
+     */
+    const nameBodyTemplateAmount = (rowData: any): JSX.Element => {
+        const [amount, setAmount] = useState<string>(rowData.amount.toString());
 
         const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-            const value = parseFloat(e.target.value);
-            setAmount(isNaN(value) ? 0 : value);
+            const value = e.target.value;
+
+            // Reemplazar comas por puntos para asegurar formato decimal con punto flotante
+            const normalizedValue = value.replace(',', '.');
+
+            // Validar y actualizar el estado solo si es un número válido
+            if (/^-?\d*\.?\d*$/.test(normalizedValue)) {
+                setAmount(normalizedValue);
+            }
         };
 
         return (
             <input
-                type="number"
+                type="text" // Usar tipo texto para permitir el punto como separador decimal
                 value={amount}
-                min={0}
                 onChange={handleAmountChange}
-                style={{ width: '100%', textAlign: 'right', borderRadius: '8px', border: '1px solid #ddd', outline: 'none' }}
+                style={{
+                    width: '100%',
+                    textAlign: 'right',
+                    borderRadius: '8px',
+                    border: '1px solid #ddd',
+                    outline: 'none'
+                }}
             />
         );
     };
 
+    // Configuración de las columnas
     const columns = data.columns.map((col, index) => (
         <Column
             key={index}
             field={col.field}
             header={col.headerName}
-            body={col.field === 'name' ? nameBodyTemplate : col.field === 'amount' ? nameBodyTemplateAmount : undefined}
+            body={col.field === 'name' ? nameBodyTemplate : col.field === 'amount' ? nameBodyTemplateAmount : col.field === 'status' ? nameBodyTemplateStatus : undefined}
             style={col.field === 'amount' ? { width: 'auto', borderRight: '1px solid #ccc' } : { width: 'auto' }}
         />
     ));
 
     return (
         <div className="card">
+            {/* Diálogo de detalles de medicación */}
             <Dialog header={nameMedication} visible={visible} style={{ width: '50vw' }} onHide={() => setVisible(false)}>
                 <p className="m-0">
                     {descriptionMedication}
                 </p>
             </Dialog>
+
+            {/* Tooltip para botones de exportación */}
             <Tooltip target=".export-buttons>button" position="bottom" />
+
+            {/* Renderizado condicional basado en el estado de carga */}
             {loading ? (
                 <div className="p-datatable p-component">
                     <div className="p-datatable-wrapper">
@@ -135,11 +201,16 @@ export const TableGeneral: React.FC<MedicationsProps> = ({ data, first, rows, to
                     </div>
                 </div>
             ) : (
-                <DataTable  value={data.rows} resizableColumns paginator={false} tableStyle={{ width: '100%' }}>
+                // Renderizar la tabla de datos cuando no está cargando
+                <DataTable value={data.rows} resizableColumns paginator={false} tableStyle={{ width: '100%' }}>
                     {columns}
                 </DataTable>
             )}
-            <Paginator template={template2} first={first} rows={rows} totalRecords={totalRecords} onPageChange={debouncedOnPageChange} className="justify-content-end" />
+
+            {/* Componente Paginator */}
+            {!loading && (
+                <Paginator template={template2} first={first} rows={rows} totalRecords={totalRecords} onPageChange={debouncedOnPageChange} className="justify-content-end" />
+            )}
         </div>
     );
 }

@@ -1,3 +1,15 @@
+@import '../utils/mixins.scss';
+
+.wrapper__modal_alerts__dialog {
+	background-color:
+		$primary-background-color;
+
+	.p-dialog-content {
+		@include custom-scrollbar();
+	}
+
+}
+
 .body__content_modal {
 	padding: 20px;
 	position: relative;
@@ -32,9 +44,52 @@
 			outline: none;
 
 			.p-dropdown {
+
+				color: #333;
 				border: 1px solid transparent;
 				box-shadow: none;
 				border-bottom: 1px solid $third-alternative-color ;
+
+				&:focus {
+					border: 1px solid $secondary-alternative-color;
+					box-shadow: none;
+				}
+
+				&:hover {
+					border: 1px solid $secondary-alternative-color;
+					box-shadow: none;
+				}
+			}
+
+			.p-multiselect  {
+				color: #333;
+				border: 1px solid transparent;
+				box-shadow: none;
+				border-bottom: 1px solid $third-alternative-color ;
+
+				&:focus {
+					border: 1px solid $secondary-alternative-color;
+					box-shadow: none;
+				}
+
+				&:hover {
+					border: 1px solid $secondary-alternative-color;
+					box-shadow: none;
+				}
+			}
+
+			.autocomplete_patient {
+
+				color: #333;
+				border: 1px solid transparent;
+				box-shadow: none;
+				border-bottom: 1px solid $third-alternative-color ;
+
+				input {
+					border: none;
+					box-shadow: none;
+					width: 95%;
+				}
 
 				&:focus {
 					border: 1px solid $secondary-alternative-color;

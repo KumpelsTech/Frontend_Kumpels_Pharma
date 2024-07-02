@@ -4,8 +4,15 @@ import Box from '@mui/material/Box';
 import Tabs, { tabsClasses } from '@mui/material/Tabs';
 import { NavigateProps } from '../interfaces/componentsInterface';
 
-
-const Navigate: React.FC<NavigateProps> = ({ value, handleChange }) => {
+/**
+ * Componente de navegación por pestañas.
+ * 
+ * @param {NavigateProps} props Propiedades del componente Navigate.
+ * @param {number} props.value Valor de la pestaña seleccionada.
+ * @param {(event: React.ChangeEvent<{}>, newValue: number) => void} props.handleChange Función para cambiar la pestaña seleccionada.
+ * @returns {JSX.Element} Componente de navegación por pestañas.
+ */
+const Navigate: React.FC<NavigateProps> = ({ value, handleChange }: NavigateProps): JSX.Element => {
 	return (
 		<Box
 			sx={{
@@ -26,6 +33,7 @@ const Navigate: React.FC<NavigateProps> = ({ value, handleChange }) => {
 					},
 				}}
 			>
+				{/* Pestañas individuales */}
 				<Tab style={{ display: 'flex', flexDirection: 'row', gap: '10px' }} label="Medicamentos" icon={<i className="fa-solid fa-pills"></i>} />
 				<Tab style={{ display: 'flex', flexDirection: 'row', gap: '10px' }} label="Paraclínicos" icon={<i className="fa-solid fa-heart-pulse"></i>} />
 				<Tab style={{ display: 'flex', flexDirection: 'row', gap: '10px' }} label="Alertas" icon={<i className="fa-solid fa-triangle-exclamation"></i>} />

@@ -42,11 +42,14 @@ export interface tableListMedication {
 }
 
 export interface MedicationsUniquePrescription {
+    medication_id: string;
     medication_code: string;
     name_format: string;
     atc_format: string;
     row_number: string;
+    date: string;
     total_records: string;
+    total_alerts: string;
 }
 
 export interface tableUniqueMedication {

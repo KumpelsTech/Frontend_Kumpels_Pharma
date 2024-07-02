@@ -1,76 +1,118 @@
-// AccordionInformation.tsx
-
-import React from 'react';
+import React, { useState } from 'react';
 import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
-import MarkdownRender from '../../components/MarkdownRenderer'; 
+import MarkdownRender from '../../components/MarkdownRenderer';
 import { AlertData } from '../../interfaces/alertsInterface';
+import InterventionModal from './FormInterventionModal';
+import { Button } from 'primereact/button';
+import { DataTable } from 'primereact/datatable';
+import { Column } from 'primereact/column';
 
 interface AccordionInformationProps {
 	alertData: AlertData;
-	columns1: string[];
-	rows1: {
-		Nombre: string;
-		Presentación: string;
-		Código: string;
-		Potencia: string;
-		Cantidad: string;
-		Dosis: string;
-		Frecuencia: string;
-		Vía: string;
-	}[];
+	isGenerate: boolean;
 }
 
-const AccordionInformation: React.FC<AccordionInformationProps> = ({ alertData, columns1, rows1 }) => {
+const AccordionInformation: React.FC<AccordionInformationProps> = ({ alertData, isGenerate }) => {
+	const [interventionModalVisible, setInterventionModalVisible] = useState(false);
+
+	const openInterventionModal = () => {
+		setInterventionModalVisible(true);
+	};
+
+	const closeInterventionModal = () => {
+		setInterventionModalVisible(false);
+	};
+
 	return (
-		<div>
-			<Accordion style={{ boxShadow: 'none', border: '1px solid #ddd' }}>
+		<div className='wrapper_accordion'>
+			<Accordion className='accordion'>
 				<AccordionSummary
 					expandIcon={<ArrowDropDownIcon />}
 					aria-controls="panel2-content"
 					id="panel2-header"
 				>
-					<div style={{ flex: '1', display: 'flex' }}>
-						<div style={{ padding: '5px 30px 5px 5px', borderRight: '1px solid #ddd' }}>
+					<div className='accordion__info'>
+						<div>
 							<span><b>{alertData.alertCode}</b></span>
 						</div>
-						<div style={{ padding: '5px 30px 5px 5px', marginLeft: '30px' }}>
+						<div>
 							<span>{alertData.alertType}</span>
 						</div>
 					</div>
-					<div style={{ padding: '5px 30px 5px 5px', marginLeft: '30px', textAlign: 'end' }}>
-						<span>Fecha de reporte: {alertData.reportDate}</span>
+					<div className='info_date'>
+						<span><b>Fecha de reporte:</b></span>
+						<br />
+						<span>{alertData.reportDate}</span>
 					</div>
 				</AccordionSummary>
-				<AccordionDetails style={{ padding: '50px' }}>
-					<div style={{ display: 'flex', justifyContent: 'space-between' }}>
+				<AccordionDetails className='accordion__details'>
+					<div className='accordion__details__header'>
+						<span className='title'><b>Datos de detección</b></span>
 						<div>
-							<span><b>Paciente</b></span>
-							<p>{alertData.patientName}</p>
+							<div>
+								<span><b>Paciente</b></span>
+								<p>{alertData.patientName}</p>
+							</div>
+							<div>
+								<span><b>Reportada por</b></span>
+								<p>{alertData.reportedBy}</p>
+							</div>
+							<div>
+								<span><b>Fecha de reporte</b></span>
+								<p>{alertData.reportDate}</p>
+							</div>
 						</div>
+						<span className='title'><b>Datos de alerta</b></span>
 						<div>
-							<span><b>Reportada por</b></span>
-							<p>{alertData.reportedBy}</p>
+							<div>
+								<span><b>Fecha de detección</b></span>
+								<p>{alertData.detectionDate}</p>
+							</div>
+							<div>
+								<span><b>Riesgo</b></span>
+								<p>{alertData.severity}</p>
+							</div>
+							<div>
+								<span><b>Estado</b></span>
+								<p>{alertData.status}</p>
+							</div>
 						</div>
-						<div>
-							<span><b>Fecha de reporte</b></span>
-							<p>{alertData.reportDate}</p>
-						</div>
-						<div>
-							<span><b>Fecha de detección</b></span>
-							<p>{alertData.detectionDate}</p>
-						</div>
+						<span className='title'><b>Información adicional</b></span>
+					</div>
+					<div>
+						{
+							isGenerate ? (
+								<>
+									<br />
+									<div style={{ width: '100%', borderRadius: '10px', border: '1px solid #ddd', padding: '10px' }}>
+										<span><b>Adveretencias</b></span>
+										<p>{alertData.details}</p>
+									</div>
+								</>
+
+							) : (
+
+								<MarkdownRender markdownContent={alertData.details} />
+							)
+						}
 					</div>
 					<br />
-					{/* Render el componente MarkdownRender dentro de AccordionDetails */}
-					<MarkdownRender markdownContent={alertData.details} />
+					<br />
+					<span className='title'><b>Agentes de riesgo</b></span>
+					<br />
 					<div>
-						{/* Render CustomTable */}
-						{/* <CustomTable title="Agentes de riesgo" columns={columns1} rows={rows1} /> */}
+						<DataTable value={alertData.agents} style={{ border: '1px solid #DFE0EF', borderRadius: '10px', overflow: 'hidden' }}>
+							<Column field="medicationinfo" header="Información del Medicamento" />
+						</DataTable>
+					</div>
+					<div className="p-field content-buttons">
+						<Button type="button" label="Crear intervención" className="btn-open" onClick={openInterventionModal} />
 					</div>
 				</AccordionDetails>
+				<InterventionModal visible={interventionModalVisible} onClose={closeInterventionModal} />
 			</Accordion>
 		</div>
 	);

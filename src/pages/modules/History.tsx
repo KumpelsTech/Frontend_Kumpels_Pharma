@@ -1,5 +1,3 @@
-import React from 'react';
-
 
 interface TimelineEvent {
 	status?: string;
@@ -8,12 +6,10 @@ interface TimelineEvent {
 	description?: string;
 }
 
-const History: React.FC = () => {
+const History = () => {
 	const events: TimelineEvent[] = [
-		{ status: 'Alerta resuelta', date: '10/01/2022 - 1:00', color: '#9C27B0', description: 'Se hace un seguimiento a la intervención anterior en el que se reporta una aceptación positiva. Con base en la evolución de la intervención, se sugiere hacer seguimiento.' },
-		{ status: 'Alerta cerrada', date: '10/01/2022 - 1:00', color: '#673AB7', description: 'Se hace un seguimiento a la intervención anterior en el que se reporta una aceptación positiva. Con base en la evolución de la intervención, se sugiere hacer seguimiento.' },
-		{ status: 'Comentario en intervención C482', date: '10/01/2022 - 1:00', color: '#FF9800', description: 'Se hace un seguimiento a la intervención anterior en el que se reporta una aceptación positiva. Con base en la evolución de la intervención, se sugiere hacer seguimiento.' },
-		{ status: 'Alerta re-abierta', date: '10/01/2022 - 9:00', color: '#607D8B', description: 'Se hace un seguimiento a la intervención anterior en el que se reporta una aceptación positiva. Con base en la evolución de la intervención, se sugiere hacer seguimiento.' }
+		{ status: 'Alerta resuelta', date: '10/01/2022 - 1:00', color: '#000C83', description: 'Se hace un seguimiento a la intervención anterior en el que se reporta una aceptación positiva. Con base en la evolución de la intervención, se sugiere hacer seguimiento.' }
+		
 	];
 
 	return (

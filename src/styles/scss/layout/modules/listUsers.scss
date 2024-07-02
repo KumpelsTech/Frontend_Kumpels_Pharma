@@ -1,8 +1,43 @@
 @import '../../components/formAlerts.scss';
+@import '../../utils/mixins.scss';
 
 .table-container {
     position: relative;
+
+    .wrapper__table {
+        border: 1px solid $third-alternative-color;
+        border-radius: 10px;
+
+        .table__footer {
+            padding: 15px;
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-end
+        }
+
+    }
+
+    .p-datatable-wrapper {
+        @include custom-scrollbar();
+    }
+
+    .select__assign {
+        outline: none;
+        box-shadow: none;
+        border-radius: 6px;
+        overflow: hidden;
+        font-size: .9rem;
+
+
+        .p-multiselect-panel {
+            background-color: red !important;
+            width: 10px;
+        }
+    }
 }
+
 
 .container__alerts {
     width: 100%;
@@ -37,4 +72,16 @@
         color: $secondary-color-text;
 
     }
+}
+
+.btn_delete_auto_assign {
+    background-color: $secondary-error-color;
+    border: none;
+    width: 100%;
+}
+
+.btn_auto_assign {
+    background-color: $alternative-color;
+    border: none;
+    width: 100%;
 }

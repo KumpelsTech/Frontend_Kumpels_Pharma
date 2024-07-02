@@ -1,71 +1,128 @@
-import { lazy, LazyExoticComponent } from "react";
+import { LazyExoticComponent, lazy } from "react";
+import { RouteI } from "../interfaces/routesIterface";
 
-
-
-
-const Auth = lazy(
+/**
+ * Componente dinámico que carga el componente de autenticación.
+ * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente Auth.
+ */
+const Auth: LazyExoticComponent<() => JSX.Element> = lazy(
     () => import(/*webpackChunkName: "Auth"  */ "../pages/Auth/Auth")
 );
 
-const Layout = lazy(
+/**
+ * Componente dinámico que carga el layout base.
+ * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente LayoutBase.
+ */
+const Layout: LazyExoticComponent<() => JSX.Element> = lazy(
     () => import(/*webpackChunkName: "HomePage"  */ "../pages/Layout/LayoutBase")
 );
 
-const ListUsers = lazy(
+/**
+ * Componente dinámico que carga la lista de usuarios.
+ * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente ListUsers.
+ */
+const ListUsers: LazyExoticComponent<() => JSX.Element> = lazy(
     () => import(/* webpackChunkName: "ListUsers" */ "../pages/modules/ListUsers")
 );
 
-const DetailsPatient = lazy(
+/**
+ * Componente dinámico que carga los detalles del paciente.
+ * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente DetailsPatient.
+ */
+const DetailsPatient: LazyExoticComponent<() => JSX.Element> = lazy(
     () => import(/* webpackChunkName: "DetailsPatient" */ "../pages/modules/DetailsPatient")
 );
 
-const Medicines = lazy(
+/**
+ * Componente dinámico que carga los medicamentos.
+ * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente Medicines.
+ */
+const Medicines: LazyExoticComponent<() => JSX.Element> = lazy(
     () => import(/* webpackChunkName: "Medicines" */ "../pages/modules/Medications")
 );
 
-const Paraclinical = lazy(
+/**
+ * Componente dinámico que carga los paraclínicos.
+ * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente Paraclinical.
+ */
+const Paraclinical: LazyExoticComponent<() => JSX.Element> = lazy(
     () => import(/* webpackChunkName: "Paraclinical" */ "../pages/modules/Paraclinical")
 );
 
-const Alerts = lazy(
+/**
+ * Componente dinámico que carga las alertas.
+ * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente Alerts.
+ */
+const Alerts: LazyExoticComponent<() => JSX.Element> = lazy(
     () => import(/* webpackChunkName: "Alerts" */ "../pages/modules/Alerts")
 );
 
-const Settings = lazy(
-    () => import(/* webpackChunkName: "DetailsPatient" */ "../pages/modules/Settings")
+/**
+ * Componente dinámico que carga la configuración.
+ * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente Settings.
+ */
+const Settings: LazyExoticComponent<() => JSX.Element> = lazy(
+    () => import(/* webpackChunkName: "Settings" */ "../pages/modules/Settings")
 );
 
-const Password = lazy(
+/**
+ * Componente dinámico que carga la pantalla de reseteo de contraseña.
+ * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente ResetPassword.
+ */
+const Password: LazyExoticComponent<() => JSX.Element> = lazy(
     () => import(/* webpackChunkName: "ResetPassword" */ "../pages/Auth/ResetPassword")
 );
 
-const SignIn = lazy(
+/**
+ * Componente dinámico que carga la pantalla de inicio de sesión.
+ * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente SignIn.
+ */
+const SignIn: LazyExoticComponent<() => JSX.Element> = lazy(
     () => import(/* webpackChunkName: "SignIn" */ "../pages/Auth/SignIn")
 );
 
-const ForgotPassword = lazy(
+/**
+ * Componente dinámico que carga la pantalla de recuperación de contraseña.
+ * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente ForgotPassword.
+ */
+const ForgotPassword: LazyExoticComponent<() => JSX.Element> = lazy(
     () => import(/* webpackChunkName: "ForgotPassword" */ "../pages/Auth/ForgotPassword")
 );
 
-
-const History = lazy(
+/**
+ * Componente dinámico que carga el historial.
+ * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente History.
+ */
+const History: LazyExoticComponent<() => JSX.Element> = lazy(
     () => import(/* webpackChunkName: "History" */ "../pages/modules/History")
+);
+
+/**
+ * Componente dinámico que carga las intervenciones.
+ * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente Intervention.
+ */
+const Intervention: LazyExoticComponent<() => JSX.Element> = lazy(
+    () => import(/* webpackChunkName: "Intervention" */ "../pages/modules/Interventios")
 );
 
 
 
+/**
+ * Interfaz que define una ruta en la aplicación.
+ * @interface RouteI
+ * @property {string} path - La ruta especifica en la que se trabaja.
+ * @property {string} name - El nombre de la ruta.
+ * @property {string} [icon] - El ícono de la ruta manejado con font-awesome.
+ * @property {RouteI[]} [children] - Los hijos de la ruta, si existen.
+ * @property {LazyExoticComponent<JSXComponent> | JSXComponent} Component - El componente de la ruta.
+ * @property {boolean} isOption - Indica si la ruta es una opción -> Se maneja con el fin de mostrarlo en el sidebar o no.
+ */
 
-type JSXComponent = () => JSX.Element;
 
-export interface RouteI {
-    path: string,
-    name: string,
-    icon?: string,
-    children?: RouteI[],
-    Component: LazyExoticComponent<JSXComponent> | JSXComponent;
-    isOption: boolean;
-}
-
+/**
+ * Array que contiene todas las rutas de la aplicación.
+ * @type {RouteI[]}
+ */
 export const routes: RouteI[] = [
     {
         path: "/",
@@ -104,6 +161,12 @@ export const routes: RouteI[] = [
                         path: "alerts",
                         name: "Alertas",
                         Component: Alerts,
+                        isOption: false
+                    },
+                    {
+                        path: "interventions",
+                        name: "Intervenciones",
+                        Component: Intervention,
                         isOption: false
                     },
                     {

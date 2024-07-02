@@ -7,14 +7,6 @@ export interface listPageFilter {
   filters?: Filter[];
 }
 
-export interface Filter {
-  field: string;
-  value: string[] | string;
-  pattern: string;
-  type: string;
-}
-
-
 export interface DataTables {
   columns: GridColDef[],
   rows: Object[],
@@ -61,8 +53,52 @@ export interface TableProps {
   loading: boolean;
 }
 
-
 export interface TableDefinitionGeneral {
   columns: { field: string, headerName: string }[];
   rows: { [key: string]: any }[];
+}
+
+export interface critSearch {
+  pattern: string;
+}
+
+export interface DataPatientEnc {
+  uuid: string;
+  full_name: string;
+  episode: string;
+}
+
+interface Column {
+  field: string;
+  headerName: string;
+}
+
+export interface Filter {
+  field: string;
+  pattern: 'contain' | 'equals' | 'range';
+  value: string;
+  startValue?: string;
+  endValue?: string;
+  type?: string;
+}
+
+export interface DynamicFiltersProps {
+  columns: Column[];
+  onApplyFilters: (filters: Filter[]) => void;
+  onExportData: () => void;
+}
+
+export interface TableGeneralProps {
+
+  data: TableDefinitionGeneral;
+
+  first: number;
+
+  rows: number;
+
+  totalRecords: number;
+
+  onPageChange: (e: { first: number, rows: number }) => void;
+
+  loading: boolean;
 }

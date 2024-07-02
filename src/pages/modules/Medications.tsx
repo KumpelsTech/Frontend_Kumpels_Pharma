@@ -1,17 +1,36 @@
 import { useState, useEffect } from 'react';
 import { useFetch } from '../../hooks/useFetch';
-import { listPageFilter } from '../../interfaces/componentsInterface';
+import { Filter, listPageFilter } from '../../interfaces/componentsInterface';
 import { DataAllMedications, DataMedications, MedicationsUniquePrescription } from '../../interfaces/medicationInterface';
 import { useUserContext } from '../../hooks/contextProviderDetailsPatient';
 import TableGeneral from '../../components/TableGeneral';
 import CustomFilter from '../../components/CustomFilter';
 
-export const Medications = () => {
+/**
+ * Componente Medications
+ * 
+ * Este componente muestra dos tablas: una lista de prescripciones y un registro de medicamentos unicos del paciente.
+ * Utiliza el contexto del usuario para obtener el uuid del episodio actual o episode_of_care del paciente y realiza solicitudes
+ *  a los endpoints patients/medications/get-all-prescription y patients/medications/get-all-medications-prescription
+ * 
+ * @component
+ * @returns {JSX.Element} El componente Medications.
+ */
+export const Medications = (): JSX.Element => {
+
+    // Obtiene el uuid del episodio del contexto del usuario
     const { episodeId } = useUserContext();
+
+    // Hook personalizado para realizar las solicitudes
     const { fetchData, loading } = useFetch<listPageFilter, DataAllMedications>();
+
+    // Hook personalizado para realizar solicitudes
     const { fetchData: medicamentosFetch, loading: loadingMed } = useFetch<listPageFilter, MedicationsUniquePrescription[]>();
+
+    // Estado local para los filtros aplicados
     const [filters, setFilters] = useState<any[]>([]);
 
+    // Estado inicial para las tablas
     const initialTableState = {
         page: 0,
         pageSize: 5,
@@ -19,9 +38,11 @@ export const Medications = () => {
         totalRecords: 0,
     };
 
+    // Estados locales para almacenar los datos de las dos tablas
     const [allMedicationsTable, setAllMedicationsTable] = useState(initialTableState);
     const [uniqueMedicationsTable, setUniqueMedicationsTable] = useState(initialTableState);
 
+    // Definición de las columnas para la tabla de todas las prescripciones
     const columnsAllMedications = [
         { field: 'name', headerName: 'Nombre y presentación' },
         { field: 'code', headerName: 'Código' },
@@ -34,28 +55,45 @@ export const Medications = () => {
         { field: 'status', headerName: 'Estado' },
     ];
 
+    // Definición de las columnas para la tabla de medicamentos únicos
+    const columnsUniqueMedications = [
+        { field: 'code', headerName: 'Código medicamento' },
+        { field: 'nameMedication', headerName: 'Nombre' },
+        { field: 'date', headerName: 'Registro reciente' },
+        { field: 'alert', headerName: 'Alertas' },
+    ];
+
+    // Definición de las columnas para el filtro personalizado
     const columnsFilter = [
         { field: 'date_start', headerName: 'Fecha inicial' },
         { field: 'date_end', headerName: 'Fecha final' },
         { field: 'medication_name', headerName: 'Nombre Médicamento' },
     ];
 
-    const columnsUniqueMedications = [
-        { field: 'code', headerName: 'Código medicamento' },
-        { field: 'nameMedication', headerName: 'Nombre' },
-        { field: 'atcMedication', headerName: 'Atc relacionado' },
-    ];
-
-    const fetchTableData = async (fetchFunc: any, endpoint: string, setData: any, page: number, pageSize: number, episodeId: string) => {
+    /**
+     * Función generalizada que agrupa los dos llamados para obtener datos de las tablas desde el endpoint especificado
+     * 
+     * @param {Function} fetchFunc - La función de fetch llamadas anteriormente que se van a usar según el llamado especifico tanto para tabla 1 o 2.
+     * @param {string} endpoint - El endpoint de la API desde donde obtener los datos.
+     * @param {Function} setData - La función para establecer los datos en el estado.
+     * @param {number} page - La página actual de la tabla.
+     * @param {number} pageSize - El tamaño de página de la tabla.
+     * @param {string} episodeId - El ID del episodio actual.
+     */
+    const fetchTableData = async (fetchFunc: Function, endpoint: string, setData: Function, page: number, pageSize: number, episodeId: string) => {
         try {
+
             let response;
-            if (filters === undefined || filters.length === 0) {
+
+            if (!filters.length) {
+                // Llamado sin filtros
                 response = await fetchFunc(endpoint, 'POST', undefined, {
                     page: page + 1,
                     pageSize,
                     uuid: episodeId || ''
                 });
             } else {
+                // Llamado con filtros
                 response = await fetchFunc(endpoint, 'POST', undefined, {
                     page: page + 1,
                     pageSize,
@@ -63,7 +101,7 @@ export const Medications = () => {
                     uuid: episodeId || ''
                 });
             }
-
+            // Según el llamado o se renderiza a las prescripciones o a los medicamentos unicos
             if (response) {
                 const rows = endpoint.includes('get-all-prescription')
                     ? response.prescriptionsWithMedication.map((pres: DataMedications) => ({
@@ -82,16 +120,18 @@ export const Medications = () => {
                     : response.map((data: MedicationsUniquePrescription) => ({
                         code: data.medication_code,
                         nameMedication: data.name_format,
-                        atcMedication: data.atc_format,
+                        date: data.date,
+                        alert: data.total_alerts
                     }));
+
                 const totalRecords = endpoint.includes('get-all-prescription') ? response.all_prescription : parseInt(response[0].total_records);
+
                 setData({ page, pageSize, rows, totalRecords });
             }
         } catch (error) {
             console.error(`Error fetching data from ${endpoint}:`, error);
         }
     };
-
 
     useEffect(() => {
         fetchTableData(fetchData, 'patients/medications/get-all-prescription', setAllMedicationsTable, allMedicationsTable.page, allMedicationsTable.pageSize, episodeId || '');
@@ -101,17 +141,27 @@ export const Medications = () => {
         fetchTableData(medicamentosFetch, 'patients/medications/get-all-medications-prescription', setUniqueMedicationsTable, uniqueMedicationsTable.page, uniqueMedicationsTable.pageSize, episodeId || '');
     }, [medicamentosFetch, uniqueMedicationsTable.page, uniqueMedicationsTable.pageSize, episodeId]);
 
-    const onPageChange = (setTableData: any) => (e: any) => {
-        setTableData((prevState: any) => ({
+    /**
+     * Función para manejar el cambio de página en las tablas
+     * 
+     * @param {Function} setTableData - La función para establecer los datos de la tabla en el estado.
+     * @returns {Function} - Una función que actualiza el estado de la tabla con los nuevos datos de paginación.
+     */
+    const onPageChange = (setTableData: Function): (e: { first: number; rows: number; }) => void => (e) => {
+        setTableData((prevState: Function) => ({
             ...prevState,
             page: e.first / e.rows,
             pageSize: e.rows,
         }));
     };
 
-
-    const handleApplyFilters = (filtersGet: any[]) => {
-        const transformedFilters = filtersGet.map((filter) => ({
+    /**
+     * Función para aplicar los filtros personalizados
+     * 
+     * @param {Array} filtersGet - Los filtros obtenidos del componente CustomFilter.
+     */
+    const handleApplyFilters = (filtersGet: Filter[]) => {
+        const transformedFilters = filtersGet.map((filter: any) => ({
             field: filter.field,
             value: filter.pattern === 'range' ? [filter.startValue, filter.endValue] : filter.value,
             pattern: filter.pattern,
@@ -121,12 +171,82 @@ export const Medications = () => {
     };
 
 
+    /**
+ * Función para exportar los datos de las tablas a CSV
+ */
+    const exportToCsvData = () => {
+        // Cabeceras para el archivo CSV
+        const headers = [
+            'Nombre y presentación',
+            'Código',
+            'Potencia',
+            'Cantidad',
+            'Dosis',
+            'Frecuencia',
+            'Vía',
+            'Fecha',
+            'Estado'
+        ];
+
+        // Contenido CSV inicializado con las cabeceras
+        const csvContent = [
+            headers.join(',')
+        ];
+
+        // Función auxiliar para procesar filas de datos y convertirlas en cadenas CSV
+        const processRowsToCsv = (rows: any[]) => {
+            return rows.map(row => {
+                const rowData = [
+                    row.name,
+                    row.code,
+                    row.potency,
+                    row.amount,
+                    row.dose,
+                    row.frecuency,
+                    row.route,
+                    row.date,
+                    row.status
+                ];
+
+                return rowData.join(',');
+            });
+        };
+
+        // Añadir filas de datos de ambas tablas al contenido CSV
+        csvContent.push(...processRowsToCsv(allMedicationsTable.rows));
+        csvContent.push(...processRowsToCsv(uniqueMedicationsTable.rows));
+
+        // Unir líneas CSV en un solo string CSV
+        const csvString = csvContent.join('\n');
+
+        // Crear objeto Blob para descargar el archivo CSV
+        const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+
+        // Nombre del archivo CSV
+        const filename = 'medications_data.csv';
+
+        // Crear un enlace para descargar el archivo CSV
+        const link = document.createElement('a');
+
+        if (link.download !== undefined) {
+            // Crear URL para el Blob y configurar el enlace para descarga
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+
+            // Agregar el enlace al documento, simular clic y eliminar el enlace
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    };
+
     return (
         <section className='wrapper__table_medication' style={{ width: '100%' }}>
             <div className='wrapper__table_medication__content'>
                 <div className='wrapper__table_medication__content__options'>
                     <span><b>Lista de prescripciones</b></span>
-                    <CustomFilter columns={columnsFilter} onApplyFilters={handleApplyFilters} />
+                    <CustomFilter columns={columnsFilter} onApplyFilters={handleApplyFilters} onExportData={exportToCsvData} />
                 </div>
 
                 <TableGeneral

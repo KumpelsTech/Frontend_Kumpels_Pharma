@@ -1,4 +1,25 @@
 
+
+export const tabLabels = [
+    "Medicamentos",
+    "Paraclínicos",
+    "Alertas",
+    "Intervenciones",
+    "Historial"
+];
+
+export const tabPaths = [
+    "medicines",
+    "paraclinical",
+    "alerts",
+    "interventions",
+    "history"
+];
+
+export interface AssignPatientsProps {
+    codeService: string;
+}
+
 export interface patient {
     code: string;
     patient_code: string;

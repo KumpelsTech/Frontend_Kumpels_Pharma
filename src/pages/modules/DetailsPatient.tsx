@@ -3,7 +3,7 @@ import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import AccordionOptions from '../../components/AccordionOptions';
 import Navigate from '../../components/Navigate';
 import { CodeBody } from '../../interfaces/componentsInterface';
-import { DetailsPatientI } from '../../interfaces/patientsInterface';
+import { DetailsPatientI, tabLabels, tabPaths } from '../../interfaces/patientsInterface';
 import { useFetch } from '../../hooks/useFetch';
 import Skeleton from '@mui/material/Skeleton';
 import { useUserContext } from '../../hooks/contextProviderDetailsPatient';
@@ -11,57 +11,31 @@ import AuthContext from '../../hooks/auth/authContextProvider';
 import { AssignPatients } from './AssignPatients';
 import { AutoAssignPatients } from './AutoAssignPatient';
 
-const tabLabels = [
-    "Medicamentos",
-    "Paraclínicos",
-    "Alertas",
-    "Intervenciones",
-    "Historial"
-];
 
-const tabPaths = [
-    "medicines",
-    "paraclinical",
-    "alerts",
-    "intervenciones",
-    "history"
-];
 
-const getContentBasedOnColor = (numAlerts: number) => {
-    let content = '';
-    let background;
-    let color;
-
-    if (numAlerts > 10) {
-        content = 'Muy alto';
-        background = '#E13939';
-        color = '#FFF';
-    } else if (numAlerts >= 1 && numAlerts <= 9) {
-        content = 'Medio';
-        background = '#FFC728';
-        color = '#FFF';
-    } else {
-        content = 'Sin riesgo';
-        background = '#48C140';
-        color = '#FFF';
-    }
-
-    return <div className='alert__card' style={{ background, color }}>{content}</div>;
-};
-
-const DetailsPatient = () => {
+/**
+ * Componente para mostrar los detalles del paciente incluyendo información médica, diagnósticos y alergias. Así mismo, para
+ * traer la información se hace un llamando al enpoint patients/details-patients.
+ * @component
+ * @returns {JSX.Element} El componente Medications.
+*/
+const DetailsPatient = (): JSX.Element => {
     const { fetchData, loading } = useFetch<CodeBody, DetailsPatientI>();
-    const [activeTab, setActiveTab] = useState(0);
-    const [loadingData, setLoadingData] = useState(false);
-    const [userData, setUserData] = useState<DetailsPatientI>();
+    const [activeTab, setActiveTab] = useState<number>(0);
+    const [loadingData, setLoadingData] = useState<boolean>(false);
+    const [userData, setUserData] = useState<DetailsPatientI | undefined>();
     const navigate = useNavigate();
     const location = useLocation();
     const { userId } = useUserContext();
     const { authState } = useContext(AuthContext);
 
     useEffect(() => {
+        /**
+         * Obtiene el id del usuario mediante el contexto también el ultimo episodio o episode_of_care
+         */
         const uuid = userId;
 
+        // Se redirecciona por defecto a medicamentos
         if (location.pathname === '/details-patient') {
             navigate('medicines');
             setActiveTab(0);
@@ -85,14 +59,20 @@ const DetailsPatient = () => {
         } else {
             navigate('/');
         }
-
     }, [userId]);
 
+    /**
+     * Maneja el cambio de pestaña.
+     * @param newValue Nuevo valor de índice para la pestaña activa
+     */
     const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
         setActiveTab(newValue);
         navigate(tabPaths[newValue]);
     };
 
+    /**
+     * Información del paciente memoizada para renderizar.
+     */
     const patientInfo = useMemo(() => (
         <>
             <div className='contain-column'>
@@ -110,7 +90,7 @@ const DetailsPatient = () => {
                 <div>
                     {authState.role === 'SuperUser' ? (
                         userData ? (
-                            <AssignPatients codeEp={userData.epId} />
+                            <AssignPatients codeService={userData.epId} />
                         ) : (
                             <div style={{ fontSize: '0.8rem', color: '#f28482', textAlign: 'center' }}>Sin servicio médico disponible</div>
                         )
@@ -165,6 +145,36 @@ const DetailsPatient = () => {
     ), [userData, authState.role]);
 
 
+    /**
+     * Maneja el color del de acuerdo al número de alertas.
+     * @param numAlerts número de alertas
+     */
+    const getContentBasedOnColor = (numAlerts: number) => {
+        let content = '';
+        let background;
+        let color;
+
+        if (numAlerts > 10) {
+            content = 'Muy alto';
+            background = '#E13939';
+            color = '#FFF';
+        } else if (numAlerts >= 1 && numAlerts <= 9) {
+            content = 'Medio';
+            background = '#FFC728';
+            color = '#FFF';
+        } else {
+            content = 'Sin riesgo';
+            background = '#48C140';
+            color = '#FFF';
+        }
+
+        return <div className='alert__card' style={{ background, color }}>{content}</div>;
+    };
+
+
+    /**
+     * Renderiza los detalles del paciente incluyendo el encabezado, información del paciente y navegación de pestañas.
+     */
     return (
         <div className='wrapper__info__patient'>
             <section className='section__header'>
@@ -273,7 +283,7 @@ const DetailsPatient = () => {
                 />
 
                 <AccordionOptions
-                    title={<><i className="fa-solid fa-droplet-slash icon"></i>Alergias</>}
+                    title={<><i className="fa-solid fa-droplet-slash icon"></i> Alergias</>}
                     content={
                         loading ? <Skeleton width="100%" height={30} /> :
                             <>

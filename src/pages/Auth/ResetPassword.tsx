@@ -13,18 +13,37 @@ import { validatePassword } from '../../validators/validators';
 import { userPassword } from '../../interfaces/usersInterface';
 import { useFetch } from '../../hooks/useFetch';
 
-const ResetPassword = () => {
+/**
+* Componente para restablecer la contraseña de un usuario utilizando un token.
+* @module ResetPassword
+* @returns {JSX.Element} Elemento JSX que representa la interfaz de restablecimiento de contraseña.
+*/
+const ResetPassword = (): JSX.Element => {
+	
+	const { token } = useParams(); // Token de reinicio de contraseña obtenido de los parámetros de la URL
 
-	const { token } = useParams();
 	const [showErrorAlert, setShowErrorAlert] = useState(false);
-	const [loading, setLoading] = useState(false);
-	const [showPassword, setShowPassword] = useState(false);
-	const [formData, setFormData] = useState<userPassword>({ password: '', confirmPassword: '' });
-	const [errors, setErrors] = useState({ password: '' });
-	const { fetchData, loading: load } = useFetch<{}, {}>();
-	const { fetchData: pass, loading: loadPass } = useFetch<userPassword, {}>();
-	const navigate = useNavigate();
 
+	const [loading, setLoading] = useState(false);
+
+	const [showPassword, setShowPassword] = useState(false);
+
+	const [formData, setFormData] = useState<userPassword>({ password: '', confirmPassword: '' });
+
+	const [errors, setErrors] = useState({ password: '' });
+
+	const { fetchData, loading: load } = useFetch();
+
+	const { fetchData: pass, loading: loadPass } = useFetch(); 
+	
+	const navigate = useNavigate();
+	
+
+	/**
+	 * Maneja el cambio en los campos del formulario.
+	 * @function handleChange
+	 * @param {ChangeEvent<HTMLInputElement>} event - Evento de cambio de valor en el input.
+	 */
 	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
 		const { name, value } = event.target;
 		setFormData(prevFormData => ({
@@ -37,31 +56,45 @@ const ResetPassword = () => {
 		}));
 	};
 
+	/**
+	 * Verifica la validez del token al cargar el componente.
+	 * Redirige al usuario si el token es inválido o ha expirado.
+	 * @function useEffect
+	 */
 	useEffect(() => {
-		const data = async () => {
-
+		const verifyToken = async () => {
 			const resp = await fetchData('auth/verify-reset-token', 'GET', undefined, {}, token);
-
 			if (!resp) {
 				navigate('/auth');
-				alert('El link ha caducado o es incorrecto, vuelve a solicitar nuevamente la recuperación.');
+				alert('El link ha caducado o es incorrecto, vuelve a solicitar la recuperación.');
 			}
 			setLoading(false);
 		};
-
-		data();
-
+		verifyToken();
 	}, [fetchData]);
 
-
+	/**
+	 * Maneja la visibilidad de la contraseña.
+	 * @function handleClickShowPassword
+	 */
 	const handleClickShowPassword = () => {
 		setShowPassword(!showPassword);
 	};
 
+	/**
+	 * Prevención del comportamiento por defecto en el evento de click sobre el campo de contraseña.
+	 * @function handleMouseDownPassword
+	 * @param {React.MouseEvent<HTMLButtonElement>} event - Evento de click sobre el botón de la contraseña.
+	 */
 	const handleMouseDownPassword = (event: React.MouseEvent<HTMLButtonElement>) => {
 		event.preventDefault();
 	};
 
+	/**
+	 * Maneja el envío del formulario para restablecer la contraseña del usuario.
+	 * @function handleSubmit
+	 * @param {React.FormEvent<HTMLFormElement>} e - Evento de envío del formulario.
+	 */
 	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 
@@ -97,7 +130,6 @@ const ResetPassword = () => {
 			setShowErrorAlert(true);
 		}
 	};
-
 
 	return (
 		<section className="login__wrapper">
@@ -171,5 +203,6 @@ const ResetPassword = () => {
 		</section>
 	);
 };
+
 
 export default ResetPassword;

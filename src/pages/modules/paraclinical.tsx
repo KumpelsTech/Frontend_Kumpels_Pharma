@@ -5,14 +5,30 @@ import { CodeBody } from "../../interfaces/componentsInterface";
 import { DataParaclinical, FirstTable, SecondTable, ThirdTable } from "../../interfaces/paraclinicalInterface";
 import { useUserContext } from "../../hooks/contextProviderDetailsPatient";
 
-const Paraclinical = () => {
+/**
+ * Componente Paraclinical que contiene los datos especificos de paraclínicos del paciente
+ * 
+ * Este componente se encarga de mostrar tres tablas con diferentes cálculos y datos especificos.
+ * Utiliza el contexto de usuario para obtener el uuid del episodio o episode_of_care actual del paciente y realiza una
+ * una solicitud al endpoint patients/paraclinicals/details-paraclinical para obtener los datos
+ * 
+ * @component
+ * @returns {JSX.Element} El componente Paraclinical.
+ */
+const Paraclinical = (): JSX.Element => {
+
+    // Obtiene el uuid del episodio del contexto del usuario
     const { episodeId } = useUserContext();
+
+    // Hook personalizado para realizar solicitudes HTTP
     const { fetchData, loading } = useFetch<CodeBody, DataParaclinical[]>();
 
+    // Estados locales para almacenar las filas de las tres tablas
     const [rows1, setRows1] = useState<FirstTable[]>([]);
     const [rows2, setRows2] = useState<SecondTable[]>([]);
     const [rows3, setRows3] = useState<ThirdTable[]>([]);
 
+    // Definición de las columnas para la primera tabla
     const columns1 = [
         { key: "currentWeight", label: "Peso actual" },
         { key: "usualWeight", label: "Peso usual" },
@@ -22,6 +38,8 @@ const Paraclinical = () => {
         { key: "imc", label: "IMC" },
         { key: "wl", label: "Pérdida de peso" }
     ];
+
+    // Definición de las columnas para la segunda tabla
     const columns2 = [
         { key: "bodyTemperature", label: "Temp. corporal" },
         { key: "bloodPressure", label: "PA (S/D)" },
@@ -29,6 +47,8 @@ const Paraclinical = () => {
         { key: "respiratoryRate", label: "FR" },
         { key: "pain", label: "Dolor" }
     ];
+
+    // Definición de las columnas para la tercera tabla
     const columns3 = [
         { key: "glucose", label: "Glicemia" },
         { key: "inr", label: "INR" },
@@ -39,7 +59,11 @@ const Paraclinical = () => {
         { key: "tfg", label: "TFG" }
     ];
 
+    // Efecto que se ejecuta al montar el componente y cuando cambia episodeId
     useEffect(() => {
+        /**
+         * Función asincrónica que obtiene los datos paraclínicos y actualiza los estados
+         */
         const getParaclinical = async () => {
             const resp = await fetchData('patients/paraclinicals/details-paraclinical', 'POST', undefined, { 'uuid': episodeId || '' });
             if (resp) {

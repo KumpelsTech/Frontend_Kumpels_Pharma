@@ -1,4 +1,4 @@
-import React, { ChangeEvent, FormEvent, useContext, useState } from 'react';
+import { ChangeEvent, FormEvent, useContext, useState } from 'react';
 import TextField from '@mui/material/TextField';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
@@ -15,24 +15,37 @@ import { UserData } from '../../hooks/auth/authReducer';
 import { userLogin } from '../../interfaces/usersInterface';
 import { useNavigate } from 'react-router-dom';
 
-
-
-const SignIn = () => {
+/**
+ * Componente para el inicio de sesión de usuarios.
+ * 
+ * Renderiza un formulario que permite a los usuarios ingresar su correo electrónico y contraseña
+ * para autenticarse en la aplicación.
+ * 
+ * @module SignIn
+ * @returns {JSX.Element} Elemento JSX que representa el formulario de inicio de sesión.
+ */
+const SignIn = (): JSX.Element => {
 
 	const { fetchData, loading } = useFetch<userLogin, UserData>();
 
-	const [formData, setFormData] = useState<userLogin>({ email: '', password: '' });
+	const [formData, setFormData] = useState({ email: '', password: '' });
 
-	const [errors, setErrors] = useState({ email: '', password: '' });
+	const [errors, setErrors] = useState({ email: '', password: '' }); // Estado para los errores de validación
 
 	const [showPassword, setShowPassword] = useState(false);
 
 	const [showErrorAlert, setShowErrorAlert] = useState(false);
 
-	const { globalLogInDispatch } = useContext(AuthContext);
+	const { globalLogInDispatch } = useContext(AuthContext); // Contexto de autenticación para manejar el estado global de inicio de sesión
 
 	const navigate = useNavigate();
 
+	/**
+	 * Maneja el cambio en los campos del formulario de inicio de sesión.
+	 * 
+	 * @function handleChange
+	 * @param {ChangeEvent<HTMLInputElement>} event - Evento de cambio de valor en el input.
+	 */
 	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
 		const { name, value } = event.target;
 		setFormData(prevFormData => ({
@@ -45,11 +58,17 @@ const SignIn = () => {
 		}));
 	};
 
+	/**
+	 * Maneja el envío del formulario de inicio de sesión.
+	 * 
+	 * @function handleSubmit
+	 * @param {FormEvent<HTMLFormElement>} event - Evento de envío del formulario.
+	 */
 	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 
-		const emailError = validateEmail(formData.email);
-		const passwordError = validatePassword(formData.password);
+		const emailError = validateEmail(formData.email); // Validación del correo electrónico
+		const passwordError = validatePassword(formData.password); // Validación de la contraseña
 
 		if (emailError || passwordError) {
 			setErrors({
@@ -70,14 +89,26 @@ const SignIn = () => {
 		}
 	};
 
+	/**
+	 * Maneja la visibilidad de la contraseña en el campo de contraseña.
+	 * 
+	 * @function handleClickShowPassword
+	 */
 	const handleClickShowPassword = () => setShowPassword(show => !show);
 
+	/**
+	 * Previene la propagación del evento de clic en el botón de la contraseña.
+	 * 
+	 * @function handleMouseDownPassword
+	 * @param {React.MouseEvent<HTMLButtonElement>} event - Evento de clic en el botón de la contraseña.
+	 */
 	const handleMouseDownPassword = (event: React.MouseEvent<HTMLButtonElement>) => {
 		event.preventDefault();
 	};
 
 	return (
 		<section className="signin__wrapper">
+			{/* Renderiza una alerta de error si showErrorAlert es verdadero */}
 			{showErrorAlert && (
 				<Alert variant="filled" style={{ width: '100%', marginBottom: '30px' }} severity="error">
 					Verifique sus datos, no se ha podido iniciar sesión
@@ -133,10 +164,9 @@ const SignIn = () => {
 						{loading ? <CircularProgress size={24} /> : 'Iniciar Sesión'}
 					</Button>
 					<a href="" style={{ marginTop: '15px' }} onClick={() => { navigate(`/auth/forgot-password`) }}><span>Recuperar contraseña</span></a>
-
 				</FormControl>
 			</form>
-		</section >
+		</section>
 	);
 };
 

@@ -5,12 +5,26 @@ import AuthContext from './auth/authContextProvider';
 const BASE_URL = 'http://localhost:3000/';
 const API_VERSION = 'v1/';
 
-export function useFetch<RequestData, ResponseData>() {
+/**
+ * Hook personalizado para realizar peticiones HTTP con manejo de autenticación automática.
+ * Utiliza Axios para realizar las peticiones y gestiona automáticamente la renovación del token de acceso si es necesario.
+ * 
+ * @template RequestData Tipo de datos de la solicitud.
+ * @template ResponseData Tipo de datos de la respuesta esperada.
+ * @returns {{ fetchData: (endPoint: string, method: string, queryParams?: Record<string, any>, data?: RequestData, tokenAux?: string) => Promise<ResponseData | undefined>, loading: boolean, error: any }} Objeto con funciones y estados para realizar peticiones HTTP.
+ */
+export function useFetch<RequestData, ResponseData>(): { fetchData: (endPoint: string, method: string, queryParams?: Record<string, any>, data?: RequestData, tokenAux?: string) => Promise<ResponseData | undefined>; loading: boolean; error: any; } {
     const { authState, refreshAccessToken, globalLogOutDispatch } = useContext(AuthContext) || { authState: {}, refreshAccessToken: () => { }, globalLogOutDispatch: () => { } };
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<any>(null);
 
+    /**
+     * Función para refrescar el token de acceso.
+     * Se utiliza internamente para renovar el token de acceso cuando es necesario.
+     * 
+     * @returns {Promise<string | null>} Token de acceso renovado o null si no se pudo renovar.
+     */
     const refreshAccessTokenF = useCallback(async () => {
         try {
             const url = `${BASE_URL}${API_VERSION}auth/refresh-token`;
@@ -33,7 +47,17 @@ export function useFetch<RequestData, ResponseData>() {
         }
     }, [globalLogOutDispatch]);
 
-    const fetchData = useCallback(async (endPoint: string, method: string, queryParams?: Record<string, any>, data?: RequestData, tokenAux?: string): Promise<ResponseData | undefined> => {
+    /**
+     * Función para realizar peticiones HTTP.
+     * 
+     * @param {string} endPoint Endpoint de la API al que se realiza la petición.
+     * @param {string} method Método HTTP (GET, POST, PUT, DELETE, etc.).
+     * @param {Record<string, any>} [queryParams] Parámetros de consulta para la URL.
+     * @param {RequestData} [data] Datos a enviar en la solicitud.
+     * @param {string} [tokenAux] Token de acceso opcional para esta solicitud específica.
+     * @returns {Promise<ResponseData | undefined>} Promesa que resuelve con los datos de la respuesta o undefined si hay un error.
+     */
+    const fetchData = useCallback(async (endPoint: string, method: string, queryParams?: Record<string, any> | undefined, data?: RequestData | undefined, tokenAux?: string | undefined) => {
         setLoading(true);
         setError(null);
         let url = `${BASE_URL}${API_VERSION}${endPoint}`;
@@ -46,7 +70,7 @@ export function useFetch<RequestData, ResponseData>() {
         try {
             const tokenToUse = tokenAux || (authState?.isLoggedIn ? authState.authTokenAccess : null);
 
-            const response = await axios.request<ResponseData>({
+            const response = await axios.request({
                 url,
                 method: method.toUpperCase(),
                 withCredentials: true,
@@ -65,7 +89,7 @@ export function useFetch<RequestData, ResponseData>() {
                         const newAccessToken = await refreshAccessTokenF();
                         if (newAccessToken) {
                             refreshAccessToken(newAccessToken);
-                            const retryResponse = await axios.request<ResponseData>({
+                            const retryResponse = await axios.request({
                                 url,
                                 method: method.toUpperCase(),
                                 withCredentials: true,
