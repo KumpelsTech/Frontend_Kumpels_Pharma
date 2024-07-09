@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { Dialog } from 'primereact/dialog';
 import { useForm, SubmitHandler } from 'react-hook-form';
 import { Button } from 'primereact/button';
@@ -10,10 +10,14 @@ import { DataPatientEnc, critSearch } from '../../interfaces/componentsInterface
 import { useFetch } from '../../hooks/useFetch';
 import { optionsAlertsIntervention, optionsIntervention } from '../../interfaces/alertsInterface';
 import DOMPurify from 'dompurify';
+import AuthContext from '../../hooks/auth/authContextProvider';
+import { Toast } from 'primereact/toast';
+import { useUserContext } from '../../hooks/contextProviderDetailsPatient';
 
 interface PropsComponent {
 	visible: boolean;
 	onClose: () => void;
+	codeAlert: string;
 }
 
 interface IFormInputs {
@@ -25,8 +29,16 @@ interface IFormInputs {
 	comment: string;
 }
 
-const InterventionModal: React.FC<PropsComponent> = ({ visible, onClose }) => {
+const InterventionModal: React.FC<PropsComponent> = ({ visible, onClose, codeAlert }) => {
+
+	const { authState } = useContext(AuthContext);
+
+	const { userId } = useUserContext();
+
+
 	const { register, handleSubmit, formState: { errors }, setValue, reset } = useForm<IFormInputs>();
+
+	const { fetchData: saveIntervention, loading: setSaveIntervention } = useFetch<{}, {}>();
 
 	const [selectedPatient, setSelectedPatient] = useState('');
 
@@ -57,24 +69,68 @@ const InterventionModal: React.FC<PropsComponent> = ({ visible, onClose }) => {
 	const [selectedAction, setSelectedAction] = useState('');
 	const [selectedStatus, setSelectedStatus] = useState('');
 
-	const onSubmit: SubmitHandler<IFormInputs> = data => {
+	const [showToast, setShowToast] = useState(true);
+
+	const [disable, setDisable] = useState(false);
+
+	const toast = useRef<Toast>(null);
+
+	const showSuccess = () => {
+		if (toast.current) {
+			toast.current.show({ severity: 'success', summary: 'Intervensión creada', detail: 'Se ha guardado la información', life: 300 });
+		}
+	}
+
+	const onSubmit: SubmitHandler<IFormInputs> = async (data) => {
+		setDisable(true);
 		const cleanedData = {
 			alertWarning: DOMPurify.sanitize(data.comment)
 		};
 
-		const formData = {
-			patient: selectedPatientCode,
-			alert: selectedAlert,
-			stepAlert: parseInt(selectedStepAlert),
-			intervention: parseInt(selectedIntervention),
-			action: parseInt(selectedAction),
-			status: parseInt(selectedStatus),
-			comment: cleanedData.alertWarning
-		};
+		let formData;
 
-		console.log(formData);
-		onClose();
+		if (codeAlert !== '' && userId !== '') {
+			formData = {
+				patient: userId,
+				alert: codeAlert,
+				stepAlert: parseInt(selectedStepAlert),
+				intervention: parseInt(selectedIntervention),
+				action: parseInt(selectedAction),
+				status: parseInt(selectedStatus),
+				comment: cleanedData.alertWarning,
+				user: authState.id
+			};
+		} else {
+			formData = {
+				patient: selectedPatientCode,
+				alert: selectedAlert,
+				stepAlert: parseInt(selectedStepAlert),
+				intervention: parseInt(selectedIntervention),
+				action: parseInt(selectedAction),
+				status: parseInt(selectedStatus),
+				comment: cleanedData.alertWarning,
+				user: authState.id
+			};
+		}
+
+
+
+		try {
+			const response = await saveIntervention('patients/alerts/save-generate-intervention', 'POST', undefined, formData);
+			if (response) {
+				showSuccess();
+				setShowToast(true);
+
+				setTimeout(() => {
+					onClose();
+					setDisable(false);
+				}, 400);
+			}
+		} catch (error) {
+			console.error('Error fetching alert options:', error);
+		}
 	};
+
 
 
 	const resetForm = () => {
@@ -162,7 +218,7 @@ const InterventionModal: React.FC<PropsComponent> = ({ visible, onClose }) => {
 
 	const onAlertSelect = async (event: { value: string }) => {
 		const alertCode = event.value;
-		setSelectedAlert(alertCode); // Actualizar el estado del valor seleccionado
+		setSelectedAlert(alertCode);
 
 		const selectedOption = riskAgentOptions.find(option => option.value === alertCode);
 		if (selectedOption) {
@@ -179,35 +235,48 @@ const InterventionModal: React.FC<PropsComponent> = ({ visible, onClose }) => {
 
 	return (
 		<div className="wrapper__modal_alerts">
-			<Dialog header="Creador de intervenciones" visible={visible} style={{ width: '90vw', maxWidth: '990px' }} onHide={onClose}>
-				<div className='body__content_modal'>
-					<form onSubmit={handleSubmit(onSubmit)}>
-						<div className='row__content'>
-							<div className="p-field" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '50%' }}>
-								<label style={{ marginTop: '10px' }} className='title' htmlFor="alertPatient">Paciente</label>
-								<AutoComplete style={{ width: '100%' }} id="alertPatient" className='autocomplete_patient' field="name" value={selectedPatient} suggestions={dataSuggestions}
-									completeMethod={debouncedSearch} onChange={(e) => { setSelectedPatient(e.value); setDataSuggestions([]); }} itemTemplate={itemTemplate} onSelect={onPatientSelect} />
-							</div>
-							<div className="p-field" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '50%' }}>
-								<label className='title' htmlFor="alert">Alerta</label>
-								<Dropdown id="alert" {...register("alert", { required: "Debe seleccionar una alerta" })} value={selectedAlert} options={riskAgentOptions} onChange={e => onAlertSelect(e)} optionLabel="label" optionValue="value" />
-								{errors.alert && <small className="p-error">{errors.alert.message}</small>}
-							</div>
-						</div>
 
-						<div className='row__content' style={{ border: '1px solid #ddd', padding: '15px', borderRadius: '10px' }}>
-							<div className="p-field">
-								<label className='title' htmlFor="alert">Agentes de riesgo</label>
-								<ul className="risk-agents-list">
-									{agentData.map((agent, index) => (
-										<li key={index}>{agent}</li>
-									))}
-									{agentData.length === 0 && (
-										<li className="no-agents">No hay agentes de riesgo disponibles</li>
-									)}
-								</ul>
-							</div>
-						</div>
+			<Dialog className='dialog__intervention' header="Creador de intervenciones" visible={visible} style={{ width: '90vw', maxWidth: '990px' }} onHide={onClose}>
+				{
+					showToast && (
+						<Toast ref={toast} style={{ zIndex: '1000' }} />
+					)
+				}
+				<div className='body__content_modal intervention_content'>
+					<form onSubmit={handleSubmit(onSubmit)}>
+						{
+							codeAlert === '' && userId === '' ? (
+								<>
+									<div className='row__content'>
+										<div className="p-field" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '50%' }}>
+											<label style={{ marginTop: '10px' }} className='title' htmlFor="alertPatient">Paciente</label>
+											<AutoComplete style={{ width: '100%' }} id="alertPatient" className='autocomplete_patient' field="name" value={selectedPatient} suggestions={dataSuggestions}
+												completeMethod={debouncedSearch} onChange={(e) => { setSelectedPatient(e.value); setDataSuggestions([]); }} itemTemplate={itemTemplate} onSelect={onPatientSelect} />
+										</div>
+										<div className="p-field" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '50%' }}>
+											<label className='title' htmlFor="alert">Alerta</label>
+											<Dropdown id="alert" {...register("alert", { required: "Debe seleccionar una alerta" })} value={selectedAlert} options={riskAgentOptions} onChange={e => onAlertSelect(e)} optionLabel="label" optionValue="value" />
+											{errors.alert && <small className="p-error">{errors.alert.message}</small>}
+										</div>
+									</div>
+
+									<div className='row__content' style={{ border: '1px solid #ddd', padding: '15px', borderRadius: '10px' }}>
+										<div className="p-field">
+											<label className='title' htmlFor="alert">Agentes de riesgo</label>
+											<ul className="risk-agents-list">
+												{agentData.map((agent, index) => (
+													<li key={index}>{agent}</li>
+												))}
+												{agentData.length === 0 && (
+													<li className="no-agents">No hay agentes de riesgo disponibles</li>
+												)}
+											</ul>
+										</div>
+									</div>
+								</>
+							) : <>
+							</>
+						}
 
 						<div className='row__content'>
 							<div className="p-field">
@@ -250,12 +319,13 @@ const InterventionModal: React.FC<PropsComponent> = ({ visible, onClose }) => {
 						</div>
 
 						<div className="p-field content-buttons">
-							<Button type="button" label="Cancelar" className="btn-cancel" onClick={onClose} />
-							<Button type="submit" label="Crear intervención" className="btn-create" />
+							<Button type="button" label="Cancelar" className="btn-cancel" onClick={onClose} disabled={setSaveIntervention} />
+							<Button type="submit" label="Crear intervención" className="btn-create" loading={disable} />
 						</div>
 					</form>
 				</div>
 			</Dialog>
+
 		</div>
 	);
 };

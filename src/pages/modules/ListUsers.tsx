@@ -10,7 +10,7 @@ import '../../config/localeconfig';
 import { Skeleton } from 'primereact/skeleton';
 import AuthContext from '../../hooks/auth/authContextProvider';
 import { useNavigate } from 'react-router-dom';
-import { listPageFilter } from '../../interfaces/componentsInterface';
+import { Filter, listPageFilter } from '../../interfaces/componentsInterface';
 import { AssignPatients } from './AssignPatients';
 import { AutoAssignPatients } from './AutoAssignPatient';
 import { useUserContext } from '../../hooks/contextProviderDetailsPatient';
@@ -42,6 +42,7 @@ const ListUsers = (): JSX.Element => {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(5);
   const [rowCount, setRowCount] = useState(0);
+  const [rowDisp, setRowDisp] = useState(0);
 
   // Estado local para mostrar/ocultar el modal de alertas
   const [isVisible, setIsVisible] = useState(false);
@@ -53,18 +54,21 @@ const ListUsers = (): JSX.Element => {
   const navigate = useNavigate();
 
   // Estado local para almacenar los filtros aplicados
-  const [filters, setFilters] = useState<any[]>([]);
+  const [filters, setFilters] = useState<Filter[]>([]);
 
   // Contexto personalizado para manejar el estado del usuario
   const { setUserId, setEpisodeId } = useUserContext();
 
   // Definición de las columnas para los filtros
   const columnsFilter = [
-    { field: 'period_start', headerName: 'Fecha ingreso' },
-    { field: 'period_end', headerName: 'Fecha egreso' },
-    { field: 'active', headerName: 'Inactivo' },
-    { field: 'pharma', headerName: 'Farmacéutico' },
+    { field: 'period_start', headerName: 'Fecha ingreso', type: 'date' },
+    { field: 'period_end', headerName: 'Fecha egreso', type: 'date' },
+    { field: 'iactive', headerName: 'Inactivo', type: 'boolean' },
+    { field: 'active', headerName: 'Activo', type: 'boolean' },
+    { field: 'pharma', headerName: 'Farmacéutico', type: 'string' },
+    { field: 'alerts', headerName: 'Alerta', type: 'number' },
   ];
+
 
   // Efecto para cargar los datos de los pacientes
   useEffect(() => {
@@ -94,17 +98,22 @@ const ListUsers = (): JSX.Element => {
             patient_code: rowData.patient_code
           }));
           // Actualización de los estados locales
+          setRowDisp(resp.patients[0].max_query);
           setRows(fetchedRows);
           setRowCount(resp.totalPatients);
           setPatientActive(resp.totalPatientsActive);
         } else {
           setRows([]);
           setRowCount(resp.totalPatients);
+          setRowDisp(0);
         }
+      } else {
+        setRowDisp(0);
       }
     };
 
     fetchPatientsData();
+    setUserId('');
   }, [page, pageSize, fetchData, filters]);
 
   // Memorización de los datos de pacientes para mejorar el rendimiento
@@ -140,14 +149,28 @@ const ListUsers = (): JSX.Element => {
 
   // Función para aplicar los filtros seleccionados
   const handleApplyFilters = (filtersGet: any[]) => {
-    const transformedFilters = filtersGet.map((filter) => ({
-      field: filter.field,
-      value: filter.pattern === 'range' ? [filter.startValue, filter.endValue] : filter.value,
-      pattern: filter.field === 'active' ? 'equals' : filter.pattern,
-      type: filter.field === 'active' ? 'boolean' : 'string'
-    }));
-    setFilters(transformedFilters);
+    const transformedFilters = filtersGet.map((filter) => {
+      let value;
+      if (filter.pattern === 'range') {
+        value = [filter.startValue, filter.endValue];
+      } else if (filter.pattern === 'custom' && filter.second_operator) {
+        value = [filter.startValue, filter.endValue];
+      } else {
+        value = filter.value;
+      }
+  
+      return {
+        field: filter.field,
+        value: value,
+        pattern: filter.field === 'active' ? 'equals' : filter.pattern,
+        operator: filter.operator || '',
+        second_operator: filter.second_operator || '',
+        type: filter.type,
+      };
+    });
     setPage(0);
+    
+    setFilters(transformedFilters);
   };
 
   // Función para exportar datos a CSV
@@ -316,11 +339,10 @@ const ListUsers = (): JSX.Element => {
                   let backgroundColor = '#fff';
                   let border = '#fff';
                   switch (true) {
-                    case rowData.alerts > 10:
-                      backgroundColor = '#FCAEAE';
-                      border = '3px solid #FF8989'
+                    case rowData.alerts >= 10:
+                      backgroundColor = '#E13939';
                       break;
-                    case rowData.alerts >= 1 && rowData.alerts <= 9:
+                    case rowData.alerts > 1 && rowData.alerts <= 9:
                       backgroundColor = '#FFC728';
                       break;
                     default:
@@ -339,13 +361,15 @@ const ListUsers = (): JSX.Element => {
 
             </DataTable>
             <div className='table__footer'>
-              <small>Total de pacientes: <b>{rowCount}</b></small>
+              <small>Registros disponibles: <b>{rowDisp}</b></small>
               <br />
               <small>Pacientes activos: <b>{patientActive}</b> </small>
+              <br />
+              <small>Total de pacientes: <b>{rowCount}</b></small>
             </div>
           </div>
 
-          <Paginator className='paginator-container' first={page * pageSize} rows={pageSize} totalRecords={rowCount} onPageChange={onPageChange} rowsPerPageOptions={[5, 10, 20, 50]} />
+          <Paginator className='paginator-container' first={page * pageSize} rows={pageSize} totalRecords={rowDisp} onPageChange={onPageChange} rowsPerPageOptions={[5, 10, 20, 50]} />
         </div>
 
         <div className='container__alerts'>

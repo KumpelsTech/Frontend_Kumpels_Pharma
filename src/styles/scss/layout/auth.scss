@@ -10,7 +10,8 @@
 
 
     .overlay {
-        overflow: hidden;
+        overflow-y: auto;
+        overflow-x: hidden;
         position: absolute;
         top: 0;
         left: 0;
@@ -47,6 +48,7 @@
             border-radius: 10px;
             padding: 60px;
             border: none;
+            margin-bottom: 20px;
 
             button[type=submit] {
                 margin: 0 auto;

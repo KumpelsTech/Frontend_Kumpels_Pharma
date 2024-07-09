@@ -40,6 +40,7 @@ export interface patient {
     isActive: boolean;
     identificationFormat: string;
     alerts: number;
+    max_query: number;
 }
 
 export interface tableListPatient {
@@ -61,7 +62,7 @@ export interface tableListPatient {
 export interface patientsData {
     totalPatients: number;
     totalPatientsActive: number;
-    patients: [patient]
+    patients: [patient],
 }
 
 

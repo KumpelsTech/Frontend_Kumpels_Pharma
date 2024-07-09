@@ -14,7 +14,7 @@ import useDebounce from '../hooks/debounce';
  * Componente TableGeneral
  * @param {TableGeneralProps} props - Props para el componente TableGeneral
  */
-export const TableGeneral: React.FC<TableGeneralProps> = ({ data, first, rows, totalRecords, onPageChange, loading }: TableGeneralProps) => {
+export const TableGeneral: React.FC<TableGeneralProps> = ({ data, first, rows, totalRecords, onPageChange, loading, onChangeAmount }: TableGeneralProps) => {
 
     const [visible, setVisible] = useState(false);
     const [nameMedication, setNameMedication] = useState<string | undefined>();
@@ -22,6 +22,8 @@ export const TableGeneral: React.FC<TableGeneralProps> = ({ data, first, rows, t
 
     // Versión con debounce del manejador onPageChange
     const debouncedOnPageChange = useDebounce(onPageChange, 100);
+
+    const debouncedOnChangeAmount = useDebounce(onChangeAmount, 600);
 
     // Configuración del template para el Paginator
     const template2 = {
@@ -115,25 +117,47 @@ export const TableGeneral: React.FC<TableGeneralProps> = ({ data, first, rows, t
      * @returns {JSX.Element} - JSX para renderizar la columna
      */
     const nameBodyTemplateAmount = (rowData: any): JSX.Element => {
+
         const [amount, setAmount] = useState<string>(rowData.amount.toString());
 
-        const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-            const value = e.target.value;
+        const handleAmountChange = (val: any) => {
+
+            const value = val.target.value;
 
             // Reemplazar comas por puntos para asegurar formato decimal con punto flotante
             const normalizedValue = value.replace(',', '.');
 
             // Validar y actualizar el estado solo si es un número válido
             if (/^-?\d*\.?\d*$/.test(normalizedValue)) {
-                setAmount(normalizedValue);
+
+                const MAX_AMOUNT = 100000;
+
+                if (!val.target.value) {
+                    setAmount('');
+                }
+
+                if (parseFloat(normalizedValue) <= MAX_AMOUNT) {
+
+                    setAmount(normalizedValue);
+
+                    if (onChangeAmount) {
+                        if (!val.target.value) {
+
+                            val.target.value = '0';
+                        }
+                        debouncedOnChangeAmount({ index: val.target.id, value: val.target.value })
+                    }
+                }
             }
         };
 
         return (
             <input
+                id={rowData.code_pres}
                 type="text" // Usar tipo texto para permitir el punto como separador decimal
                 value={amount}
-                onChange={handleAmountChange}
+                onChange={(e) => handleAmountChange(e)}
+                autoComplete="off"
                 style={{
                     width: '100%',
                     textAlign: 'right',
@@ -145,17 +169,39 @@ export const TableGeneral: React.FC<TableGeneralProps> = ({ data, first, rows, t
         );
     };
 
+    /**
+    * Template para renderizar la columna de alertas en la tabla
+    * @param {any} rowData - Datos para la fila actual
+    * @returns {JSX.Element} - JSX para renderizar la columna
+    */
+    const alertBodyTemplate = (rowData: any): JSX.Element => {
+        let color;
+        if (parseInt(rowData.alert) <= 1) {
+            color = '#01A427'; // Verde para alertas bajas
+        } else if (parseInt(rowData.alert) > 1 && parseInt(rowData.alert) < 9) {
+            color = '#FFC728';
+        } else {
+            color = '#E13939';
+        }
+        return (
+            <div style={{ fontSize: '.8rem', fontWeight: '600', color: '#fff', padding: '4px', width: '25px', height: '25px', display: 'flex', justifyContent: 'center', alignItems: 'center', marginLeft: '20px', borderRadius: '50%', backgroundColor: color }}>{rowData.alert}</div>
+        );
+    };
+
     // Configuración de las columnas
     const columns = data.columns.map((col, index) => (
+
         <Column
             key={index}
             field={col.field}
             header={col.headerName}
-            body={col.field === 'name' ? nameBodyTemplate : col.field === 'amount' ? nameBodyTemplateAmount : col.field === 'status' ? nameBodyTemplateStatus : undefined}
+            body={col.field === 'name' ? nameBodyTemplate :
+                col.field === 'amount' ? nameBodyTemplateAmount :
+                    col.field === 'status' ? nameBodyTemplateStatus :
+                        col.field === 'alert' ? alertBodyTemplate : undefined}
             style={col.field === 'amount' ? { width: 'auto', borderRight: '1px solid #ccc' } : { width: 'auto' }}
         />
     ));
-
     return (
         <div className="card">
             {/* Diálogo de detalles de medicación */}

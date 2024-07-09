@@ -9,6 +9,7 @@ import InterventionModal from './FormInterventionModal';
 import { Button } from 'primereact/button';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
+import { Tooltip, Zoom } from '@mui/material';
 
 interface AccordionInformationProps {
 	alertData: AlertData;
@@ -28,6 +29,7 @@ const AccordionInformation: React.FC<AccordionInformationProps> = ({ alertData, 
 
 	return (
 		<div className='wrapper_accordion'>
+
 			<Accordion className='accordion'>
 				<AccordionSummary
 					expandIcon={<ArrowDropDownIcon />}
@@ -36,6 +38,13 @@ const AccordionInformation: React.FC<AccordionInformationProps> = ({ alertData, 
 				>
 					<div className='accordion__info'>
 						<div>
+							<Tooltip
+								TransitionComponent={Zoom}
+								title={`${alertData.alertCode}`}
+								placement="top"
+							>
+								<span><b>{alertData.alertCode}</b></span>
+							</Tooltip>
 							<span><b>{alertData.alertCode}</b></span>
 						</div>
 						<div>
@@ -95,11 +104,13 @@ const AccordionInformation: React.FC<AccordionInformationProps> = ({ alertData, 
 
 							) : (
 
-								<MarkdownRender markdownContent={alertData.details} />
+								<div style={{ width: '100%', border: '1px solid #ddd', padding: '10p' }}>
+									<MarkdownRender markdownContent={alertData.details} />
+								</div>
+
 							)
 						}
 					</div>
-					<br />
 					<br />
 					<span className='title'><b>Agentes de riesgo</b></span>
 					<br />
@@ -108,11 +119,22 @@ const AccordionInformation: React.FC<AccordionInformationProps> = ({ alertData, 
 							<Column field="medicationinfo" header="Información del Medicamento" />
 						</DataTable>
 					</div>
+					<br />
+					<span className='title'><b>Interevciones asociadas</b></span>
+					<br />
+					<div>
+						<DataTable value={alertData.interventions} style={{ border: '1px solid #DFE0EF', borderRadius: '10px', overflow: 'hidden' }}>
+							<Column field="code" header="Código de la intervención" />
+							<Column field="status" header="Estado" />
+							<Column field="action" header="Marco de acción" />
+							<Column field="date" header="Fecha de creación" />
+						</DataTable>
+					</div>
 					<div className="p-field content-buttons">
 						<Button type="button" label="Crear intervención" className="btn-open" onClick={openInterventionModal} />
 					</div>
 				</AccordionDetails>
-				<InterventionModal visible={interventionModalVisible} onClose={closeInterventionModal} />
+				<InterventionModal visible={interventionModalVisible} onClose={closeInterventionModal} codeAlert={alertData.alertCode} />
 			</Accordion>
 		</div>
 	);

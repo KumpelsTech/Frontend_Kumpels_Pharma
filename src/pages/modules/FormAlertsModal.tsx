@@ -173,13 +173,12 @@ const FormAlertsModal: React.FC<PropsComponent> = ({ visible, onClose }) => {
         setSelectedPatientCode(e.value.code);
         if (e.value.id) {
             const getPres = async () => {
-                const resp = await medicamentosFetch('patients/medications/get-all-medications-prescription', 'POST', undefined, {
+                const resp = await medicamentosFetch('patients/medications/get-all-medication-option', 'POST', undefined, {
                     'page': 1,
                     'pageSize': 1000,
                     uuid: e.value.id
                 });
                 if (resp) {
-                    console.log(resp);
                     if (resp.length >= 1) {
                         const agents: { 'label': string, 'value': string }[] = [];
 
@@ -314,14 +313,14 @@ const FormAlertsModal: React.FC<PropsComponent> = ({ visible, onClose }) => {
                         </div>
 
                         <div className="p-field content-buttons">
-                            <Button type="button" label="Cancelar" className="btn-cancel" onClick={onClose} />
-                            <Button type="button" label="Crear intervención" className="btn-open" onClick={openInterventionModal} />
-                            <Button type="submit" label="Crear" className="btn-create" />
+                            <Button type="button" label="Cancelar" className="btn-cancel" onClick={onClose} disabled={SaveAlertOptions} />
+                            <Button type="button" label="Crear intervención" className="btn-open" onClick={openInterventionModal} disabled={SaveAlertOptions} />
+                            <Button type="submit" label="Crear" className="btn-create" loading={SaveAlertOptions} />
                         </div>
                     </form>
                 </div>
             </Dialog>
-            <InterventionModal visible={interventionModalVisible} onClose={closeInterventionModal} />
+            <InterventionModal visible={interventionModalVisible} onClose={closeInterventionModal} codeAlert='' />
 
             {
                 showToast && (

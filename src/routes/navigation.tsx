@@ -37,6 +37,7 @@ const renderRoutes = (routes: RouteI[]): JSX.Element[] => {
 
       {path === '/' && <Route index element={<Navigate to="list-users" />} />} {/* Redirige a 'list-users' cuando se accede a '/' */}
 
+
     </Route>
   ));
 };

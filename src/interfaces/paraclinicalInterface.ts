@@ -30,10 +30,11 @@ export interface DataParaclinical {
     wl: string;
     cc: string;
     tfg: string;
+    creatinine: string;
 }
 
 export type FirstTable = Pick<DataParaclinical, 'currentWeight' | 'currentWeight_date' | 'usualWeight' | 'usualWeight_date' | 'idealWeight' | 'size' | 'size_date' | 'bsa' | 'imc' | 'wl'>;
 
 export type SecondTable = Pick<DataParaclinical, 'bodyTemperature' | 'bodyTemperature_date' | 'bloodPressure' | 'bloodPressure_date' | 'heartRate' | 'heartRate_date' | 'respiratoryRate' | 'respiratoryRate_date' | 'pain'>;
 
-export type ThirdTable = Pick<DataParaclinical, 'glucose' | 'glucose_date' | 'inr' | 'inr_date' | 'pt' | 'pt_date' | 'ast' | 'ast_date' | 'alt' | 'alt_date' | 'cc' | 'tfg'>;
+export type ThirdTable = Pick<DataParaclinical, 'glucose' | 'glucose_date' | 'inr' | 'inr_date' | 'pt' | 'pt_date' | 'ast' | 'ast_date' | 'alt' | 'alt_date' | 'cc' | 'tfg' | 'creatinine'>;

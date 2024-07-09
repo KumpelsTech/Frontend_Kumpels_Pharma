@@ -24,11 +24,20 @@ export const Medications = (): JSX.Element => {
     // Hook personalizado para realizar las solicitudes
     const { fetchData, loading } = useFetch<listPageFilter, DataAllMedications>();
 
+    // Hook personalizado para realizar la solicitud de amount
+    const { fetchData: amountCom, loading: loadAmountCom } = useFetch<{ uuid: string, amount: number }, {}>();
+
     // Hook personalizado para realizar solicitudes
     const { fetchData: medicamentosFetch, loading: loadingMed } = useFetch<listPageFilter, MedicationsUniquePrescription[]>();
 
     // Estado local para los filtros aplicados
     const [filters, setFilters] = useState<any[]>([]);
+
+    const [allPres, setAllPres] = useState(0);
+
+    const [allPresActive, setAllPresActive] = useState(0);
+
+    const [unidentCount, setUnidentCount] = useState(0);
 
     // Estado inicial para las tablas
     const initialTableState = {
@@ -65,9 +74,11 @@ export const Medications = (): JSX.Element => {
 
     // Definición de las columnas para el filtro personalizado
     const columnsFilter = [
-        { field: 'date_start', headerName: 'Fecha inicial' },
-        { field: 'date_end', headerName: 'Fecha final' },
-        { field: 'medication_name', headerName: 'Nombre Médicamento' },
+        { field: 'date_start', headerName: 'Fecha inicial', type: 'date' },
+        { field: 'date_end', headerName: 'Fecha final', type: 'date' },
+        { field: 'medication_name', headerName: 'Nombre Médicamento', type: 'string' },
+        { field: 'active', headerName: 'Activo', type: 'boolean' },
+        { field: 'iactive', headerName: 'Inactivo', type: 'boolean' }
     ];
 
     /**
@@ -105,18 +116,20 @@ export const Medications = (): JSX.Element => {
             if (response) {
                 const rows = endpoint.includes('get-all-prescription')
                     ? response.prescriptionsWithMedication.map((pres: DataMedications) => ({
+                        code_pres: pres.prescription.code_pres,
                         id: pres.prescription.row_number,
                         name: pres.medication[0]?.medication_description || 'Sin identificación',
                         code: pres.medication[0]?.code || pres.prescription.unidentified_medication,
                         potency: pres.medication[0]?.concatenated_strength || 'Sin identificación',
-                        amount: 0,
+                        amount: pres.prescription.quantity,
                         dose: pres.prescription.dose || '',
                         frecuency: pres.prescription.frecuency || '',
                         route: pres.prescription.route || '',
                         date: pres.prescription.date_start || '',
                         status: pres.prescription.status || false,
-                        formDescription: pres.medication[0]?.form_description || ''
-                    }))
+                        formDescription: pres.medication[0]?.form_description || '',
+                        max_query: pres.prescription.max_query
+                    }), setAllPres(response.all_prescription), setAllPresActive(response.all_active), setUnidentCount(parseInt(response.unident_count)))
                     : response.map((data: MedicationsUniquePrescription) => ({
                         code: data.medication_code,
                         nameMedication: data.name_format,
@@ -124,7 +137,9 @@ export const Medications = (): JSX.Element => {
                         alert: data.total_alerts
                     }));
 
-                const totalRecords = endpoint.includes('get-all-prescription') ? response.all_prescription : parseInt(response[0].total_records);
+
+
+                const totalRecords = endpoint.includes('get-all-prescription') ? parseInt(response.prescriptionsWithMedication[0].prescription.max_query) : response[0].total_records;
 
                 setData({ page, pageSize, rows, totalRecords });
             }
@@ -165,9 +180,10 @@ export const Medications = (): JSX.Element => {
             field: filter.field,
             value: filter.pattern === 'range' ? [filter.startValue, filter.endValue] : filter.value,
             pattern: filter.pattern,
-            type: "string"
+            type: filter.type
         }));
         setFilters(transformedFilters);
+        setAllMedicationsTable(initialTableState);
     };
 
 
@@ -241,6 +257,23 @@ export const Medications = (): JSX.Element => {
         }
     };
 
+
+    const updateAmount = (newState: { index: string, value: number }) => {
+
+        const amountresp = async () => {
+            try {
+
+                await amountCom('patients/medications/apply-amount', 'PATCH', undefined, { 'uuid': newState.index, 'amount': newState.value });
+
+            } catch (error) {
+                console.error(`Error fetching data :`, error);
+            }
+        }
+
+        amountresp();
+    };
+
+
     return (
         <section className='wrapper__table_medication' style={{ width: '100%' }}>
             <div className='wrapper__table_medication__content'>
@@ -256,7 +289,14 @@ export const Medications = (): JSX.Element => {
                     totalRecords={allMedicationsTable.totalRecords}
                     onPageChange={onPageChange(setAllMedicationsTable)}
                     loading={loading}
+                    onChangeAmount={updateAmount}
+
                 />
+                <div style={{ border: '1px solid #ddd', display: 'flex', justifyContent: 'flex-end', gap: '15px', padding: '10px', borderRadius: '10px' }}>
+                    <span>Total de prescripciones no identificadas: <b> {unidentCount}</b></span>
+                    <span>Total de prescripciones: <b> {allPres}</b></span>
+                    <span>Total de prescripciones activas: <b> {allPresActive}</b></span>
+                </div>
             </div>
             <div className='wrapper__table_medication__content'>
                 <span><b>Registro de medicamentos</b></span>

@@ -75,11 +75,13 @@ interface Column {
 
 export interface Filter {
   field: string;
-  pattern: 'contain' | 'equals' | 'range';
-  value: string;
-  startValue?: string;
-  endValue?: string;
-  type?: string;
+  pattern: 'contain' | 'equals' | 'range' | 'custom' | '';
+  value: string | boolean | number;
+  startValue?: string | number;
+  endValue?: string | number;
+  type: string;
+  operator?: '<' | '<=' | '>' | '>=' | '<>';
+  second_operator?: '<' | '<=' | '>' | '>=' | '<>';
 }
 
 export interface DynamicFiltersProps {
@@ -101,4 +103,6 @@ export interface TableGeneralProps {
   onPageChange: (e: { first: number, rows: number }) => void;
 
   loading: boolean;
+
+  onChangeAmount?: (e: { index: string, value: number }) => void;
 }

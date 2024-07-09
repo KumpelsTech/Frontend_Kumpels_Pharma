@@ -7,8 +7,17 @@
 	.p-dialog-content {
 		@include custom-scrollbar();
 	}
-
 }
+
+.dialog__intervention{
+	background-color:
+	$primary-background-color;
+
+	.p-dialog-content {
+		@include custom-scrollbar();
+   }
+}
+
 
 .body__content_modal {
 	padding: 20px;
@@ -61,7 +70,7 @@
 				}
 			}
 
-			.p-multiselect  {
+			.p-multiselect {
 				color: #333;
 				border: 1px solid transparent;
 				box-shadow: none;

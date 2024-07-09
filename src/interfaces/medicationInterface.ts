@@ -1,6 +1,7 @@
 export interface DataAllMedications {
     all_active: number,
     all_prescription: number,
+    unident_count: number,
     prescriptionsWithMedication: DataMedications[]
 }
 
@@ -19,6 +20,7 @@ export interface Medication {
 }
 
 export interface Prescription {
+    code_pres: string
     row_number: number;
     dose: string;
     frecuency: string;
@@ -27,6 +29,8 @@ export interface Prescription {
     date_end: string;
     status: boolean;
     unidentified_medication: string
+    quantity: number;
+    max_query: number;
 }
 
 export interface tableListMedication {

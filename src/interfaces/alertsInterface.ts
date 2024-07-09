@@ -1,8 +1,43 @@
+
 // Estas interfaces se usan poara
 
 export interface DataAlerts {
     knownIssue: KnownIssue[];
     knownIssueGenerate: KnownIssueGenerate[];
+}
+// Interface para el detalle de la alerta
+export interface AlertDataFromIntervention {
+    id: number;
+    uuid: string;
+    identified_date_time: string;
+    author_type: string;
+    created_at: string;
+    DetectedIssueStatus?: {
+        DetectedIssueStatusI18ns: {
+            display: string;
+        }[];
+    };
+    KnownIssue?: {
+        detail: string;
+        KnownIssueCategory: {
+            code: string;
+        };
+    };
+    warning?: string;
+    patient?: {
+        name: string;
+    };
+    user?: {
+        name_user: string;
+    };
+    agents: AgentDaTa[];
+}
+
+// Props para el componente del modal de alerta
+export interface AlertModalProps {
+    visible: boolean;
+    onHide: () => void;
+    alertId: string;
 }
 
 export interface KnownIssue {
@@ -14,6 +49,7 @@ export interface KnownIssue {
     KnownIssue: KnownIssueClass;
     DetectedIssueStatus: DetectedIssueStatus;
     agents: AgentDaTa[];
+    interventions: InterventionDat[];
 }
 
 export interface AgentDaTa {
@@ -28,8 +64,17 @@ export interface KnownIssueClass {
 
 export interface DetectedIssueStatus {
     code: string;
+    KnownIssueSeverityI18ns: KnownIssueSeverityI18ns[];
+    DetectedIssueStatusI18ns: DetectedIssueStatusI18n[];
 }
 
+export interface KnownIssueSeverityI18ns {
+    display: string
+}
+
+export interface DetectedIssueStatusI18n {
+    display: string
+}
 export interface Patient {
     name: string;
 }
@@ -45,6 +90,7 @@ export interface KnownIssueGenerate {
     DetectedIssueStatus: DetectedIssueStatus;
     user: User;
     agents: AgentDaTa[];
+    interventions: InterventionDat[];
 }
 
 export interface User {
@@ -70,8 +116,16 @@ export interface AlertData {
     severity: string;
     status: string;
     agents: AgentDaTa[];
+    interventions: InterventionDat[];
 };
 
+export interface InterventionDat {
+    code: string;
+    status: string;
+    action: string;
+    date: string;
+
+}
 export interface AlertDataGenerate {
     alertCode: string;
     alertType: string;
@@ -83,6 +137,7 @@ export interface AlertDataGenerate {
     severity: string;
     status: string;
     agents: AgentDaTa[];
+    interventions: InterventionDat[];
 };
 
 export interface AlertOptionsResponse {
@@ -120,4 +175,17 @@ export interface optionsIntervention {
     intervene: { label: string, value: string }[];
     actionFramework: { label: string, value: string }[];
     status: { label: string, value: string }[];
+}
+
+export interface dataInterventions {
+    comment: string;
+    date_detected: string;
+    step_process: string;
+    intervene: string;
+    action: string;
+    status: string;
+    uuid: string;
+    name_int: string;
+    alert_id: string;
+    display: string;
 }

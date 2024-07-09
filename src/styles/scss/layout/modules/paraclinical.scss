@@ -18,4 +18,21 @@
 
         }
     }
+
+    .filter-button-export {
+        background-color: transparent;
+        border: none;
+        color: $third-success-color;
+        text-align: center;
+        font-size: 1.4rem;
+        position: absolute;
+        left: 360px;
+
+        cursor: pointer;
+
+        &:hover {
+            opacity: .7;
+        }
+    }
+
 }

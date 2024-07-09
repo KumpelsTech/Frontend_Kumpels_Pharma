@@ -30,21 +30,7 @@ const DetailsPatient = (): JSX.Element => {
     const { authState } = useContext(AuthContext);
 
     useEffect(() => {
-        /**
-         * Obtiene el id del usuario mediante el contexto también el ultimo episodio o episode_of_care
-         */
         const uuid = userId;
-
-        // Se redirecciona por defecto a medicamentos
-        if (location.pathname === '/details-patient') {
-            navigate('medicines');
-            setActiveTab(0);
-        } else {
-            const currentTab = tabPaths.indexOf(location.pathname.split('/').pop() || '');
-            if (currentTab !== -1) {
-                setActiveTab(currentTab);
-            }
-        }
 
         if (uuid) {
             const fetchDataF = async () => {
@@ -60,6 +46,22 @@ const DetailsPatient = (): JSX.Element => {
             navigate('/');
         }
     }, [userId]);
+
+
+    useEffect(() => {
+
+        // Se redirecciona por defecto a medicamentos
+        if (location.pathname === '/details-patient') {
+            navigate('medicines');
+            setActiveTab(0);
+        } else {
+            const currentTab = tabPaths.indexOf(location.pathname.split('/').pop() || '');
+            if (currentTab !== -1) {
+                setActiveTab(currentTab);
+            }
+        }
+
+    }, [location.pathname, navigate]);
 
     /**
      * Maneja el cambio de pestaña.
@@ -154,11 +156,11 @@ const DetailsPatient = (): JSX.Element => {
         let background;
         let color;
 
-        if (numAlerts > 10) {
+        if (numAlerts >= 10) {
             content = 'Muy alto';
             background = '#E13939';
             color = '#FFF';
-        } else if (numAlerts >= 1 && numAlerts <= 9) {
+        } else if (numAlerts > 1 && numAlerts <= 9) {
             content = 'Medio';
             background = '#FFC728';
             color = '#FFF';

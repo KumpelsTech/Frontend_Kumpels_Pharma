@@ -6,7 +6,7 @@
  * @returns Verdadero si el campo es un campo de fecha, falso de lo contrario.
  */
 export const isDateField = (field: string): boolean => {
-	return field === 'period_start' || field === 'period_end' || field === 'date_start' || field === 'date_end';
+	return field === 'date';
 };
 
 /**
@@ -15,7 +15,11 @@ export const isDateField = (field: string): boolean => {
  * @returns Verdadero si el campo es un campo de checkbox, falso de lo contrario.
  */
 export const isCheckboxField = (field: string): boolean => {
-	return field === 'active';
+	return field === 'boolean';
+};
+
+export const isCustomAlertField = (field: string): boolean => {
+	return field === 'alerts';
 };
 
 /**
@@ -25,7 +29,7 @@ export const isCheckboxField = (field: string): boolean => {
  */
 export const formatDate = (date: string): string => {
 	const [year, month, day] = date.split('-');
-	return `${day}-${month}-${year}`;
+	return `${year}-${month}-${day}`;
 };
 
 /**
@@ -36,7 +40,23 @@ export const formatDate = (date: string): string => {
  * @returns Columnas disponibles para selección.
  */
 export const getAvailableColumns = (columns: any[], selectedFields: string[], currentField: string): any[] => {
-	return columns.filter(column => !selectedFields.includes(column.field) || column.field === currentField);
+
+	return columns.filter(column => {
+
+		if (selectedFields.includes('iactive') && column.field === 'active') {
+			return false;
+		}
+
+		if (selectedFields.includes('active') && column.field === 'iactive') {
+			return false;
+		}
+
+		if (selectedFields.includes(column.field) && column.field !== currentField) {
+			return false;
+		}
+
+		return true;
+	});
 };
 
 export interface DateRangeChangeOptions {
