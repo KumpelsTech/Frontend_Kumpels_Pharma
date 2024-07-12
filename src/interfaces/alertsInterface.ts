@@ -186,6 +186,19 @@ export interface dataInterventions {
     status: string;
     uuid: string;
     name_int: string;
-    alert_id: string;
-    display: string;
+    alert_id?: string;
+    display?: string;
+    date_detected_system?: string;
+
+}
+
+export interface dataModalIntervention {
+    action: string;
+    code: string;
+    comment: string;
+    date: string;
+    datedetected: string;
+    intervene: string;
+    status: string;
+    step: string;
 }

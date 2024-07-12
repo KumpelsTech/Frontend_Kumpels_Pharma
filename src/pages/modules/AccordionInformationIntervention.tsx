@@ -90,7 +90,10 @@ const AccordionInformationIntereventions: React.FC<AccordionInformationProps> = 
 					</div>
 				</AccordionDetails>
 			</Accordion>
-			<AlertModalData visible={modalVisible} onHide={closeModal} alertId={alertData.alert_id} />
+			{
+				alertData.alert_id ? <AlertModalData visible={modalVisible} onHide={closeModal} alertId={alertData.alert_id} /> : <></>
+			}
+
 		</div>
 	);
 }

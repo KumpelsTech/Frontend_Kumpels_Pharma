@@ -3,6 +3,7 @@ import { dataInterventions } from "../../interfaces/alertsInterface";
 import { CodeBody } from "../../interfaces/componentsInterface";
 import { useFetch } from "../../hooks/useFetch";
 import { useUserContext } from "../../hooks/contextProviderDetailsPatient";
+import { color } from "framer-motion";
 
 interface TimelineEvent {
 	status?: string;
@@ -25,7 +26,7 @@ const History = () => {
 			const resp = await fetchData('patients/alerts/get-data-intervention', 'POST', undefined, { 'uuid': userId || '' });
 
 			if (resp && resp.length > 0) {
-				const dataInt: dataInterventions[] = resp.map(dat => ({
+				const dataInt: dataInterventions[] = resp.map((dat: dataInterventions) => ({
 					comment: dat.comment,
 					date_detected: dat.date_detected,
 					step_process: dat.step_process,
@@ -33,7 +34,8 @@ const History = () => {
 					action: dat.action,
 					status: dat.status,
 					uuid: dat.uuid,
-					name_int: dat.name_int
+					name_int: dat.name_int,
+					date_detected_system: dat.date_detected_system
 				}));
 				setDataIntervention(dataInt);
 			} else {
@@ -42,10 +44,6 @@ const History = () => {
 		};
 		fetchAlertData();
 	}, [fetchData, userId]);
-	const events: TimelineEvent[] = [
-		{ status: 'Alerta resuelta', date: '10/01/2022 - 1:00', color: '#000C83', description: 'Se hace un seguimiento a la intervención anterior en el que se reporta una aceptación positiva. Con base en la evolución de la intervención, se sugiere hacer seguimiento.' }
-		
-	];
 
 	return (
 		<div className="wrapper__history">
@@ -59,11 +57,11 @@ const History = () => {
 						<div className="timeline-content">
 							<div className='timeline-content__header'>
 								<h3>{event.action}</h3>
-								<p>{event.date_detected}</p>
+								<p>{event.date_detected_system}</p>
 							</div>
 							<p>{event.comment}</p>
 						</div>
-						{index !== events.length + 1 && <div className="timeline-line"></div>}
+						<div className="timeline-line" style={{ backgroundColor: '#000b8325' }}></div>
 					</div>
 				))}
 			</div>

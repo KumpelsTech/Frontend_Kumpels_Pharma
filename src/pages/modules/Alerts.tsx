@@ -4,6 +4,7 @@ import { useFetch } from "../../hooks/useFetch";
 import { CodeBody } from '../../interfaces/componentsInterface';
 import { AlertData, AlertDataGenerate, DataAlerts } from '../../interfaces/alertsInterface';
 import { useUserContext } from '../../hooks/contextProviderDetailsPatient';
+import FormAlertsModal from './FormAlertsModal';
 
 /**
  * Componente Alerts que contiene los datos específicos de alertas del paciente.
@@ -16,10 +17,12 @@ import { useUserContext } from '../../hooks/contextProviderDetailsPatient';
  * @returns {JSX.Element} El componente Alerts.
  */
 const Alerts = (): JSX.Element => {
-	const { userId } = useUserContext();
+	const { userId, episodeId } = useUserContext();
 	const [alertData, setAlertData] = useState<AlertData[]>([]);
 	const [alertDataGenerate, setAlertDataGenerate] = useState<AlertDataGenerate[]>([]);
 	const { fetchData, loading } = useFetch<CodeBody, DataAlerts>();
+	const [isVisible, setIsVisible] = useState(false);
+	const [refresh, setRefresh] = useState(false);
 
 	/**
 	 * Hook de efecto que se ejecuta al montar el componente y cuando cambia userId.
@@ -69,7 +72,7 @@ const Alerts = (): JSX.Element => {
 			}
 		};
 		fetchAlertData();
-	}, [fetchData, userId]);
+	}, [fetchData, userId, refresh]);
 
 	/**
 	 * Convierte un array de objetos en una cadena CSV.
@@ -107,8 +110,28 @@ const Alerts = (): JSX.Element => {
 		document.body.removeChild(link);
 	};
 
+	const handleOpen = () => {
+		setIsVisible(true);
+	};
+
+	// Función para cerrar el modal de alertas
+	const handleClose = () => {
+		setIsVisible(false);
+	};
+
+	const handleRefresh = () => {
+		setRefresh(prev => !prev);
+	};
+
 	return (
-		<>
+		<div className='Wrapper__alert__content'>
+			{
+				episodeId !== null && episodeId !== undefined && episodeId !== '' ? <FormAlertsModal visible={isVisible} onClose={handleClose} episode_id={episodeId} onSave={handleRefresh} /> : <></>
+			}
+
+			<button onClick={handleOpen} type="button" className='btn__alert'>
+				Crear alerta
+			</button>
 			<button className="filter-button-export-alerts" onClick={downloadCSV}>
 				<i className="fa-solid fa-file-arrow-down"></i>
 			</button>
@@ -138,7 +161,7 @@ const Alerts = (): JSX.Element => {
 				))
 			)}
 			<br />
-		</>
+		</div>
 	);
 }
 

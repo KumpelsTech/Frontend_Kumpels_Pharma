@@ -3,6 +3,7 @@
 @import './history.scss';
 @import '../../components/accordionAlert.scss';
 @import '../../components/AlertModalData.scss';
+@import '../../components/InterventionModalData.scss';
 
 .wrapper__info__patient {
     display: grid;
@@ -192,5 +193,18 @@
         background-color: $secondary-alternative-color;
     }
 
+}
 
+.Wrapper__alert__content {
+    .btn__alert {
+        position: absolute;
+        right: 30px;
+        background-color: $secondary-alternative-color;
+        color: $secondary-color-text;
+        border: none;
+        padding: 10px 20px 10px 20px;
+        font-size: 1.2rem;
+        box-shadow: none;
+        border-radius: 20px;
+    }
 }

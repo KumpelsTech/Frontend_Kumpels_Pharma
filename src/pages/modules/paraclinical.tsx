@@ -67,7 +67,7 @@ const Paraclinical = (): JSX.Element => {
          */
         const getParaclinical = async () => {
             const resp = await fetchData('patients/paraclinicals/details-paraclinical', 'POST', undefined, { 'uuid': episodeId || '' });
-            if (resp) {
+            if (resp && resp.length >= 1) {
                 const newRows1: FirstTable[] = [];
                 const newRows2: SecondTable[] = [];
                 const newRows3: ThirdTable[] = [];

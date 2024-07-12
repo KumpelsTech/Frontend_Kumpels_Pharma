@@ -10,6 +10,7 @@ import { Button } from 'primereact/button';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { Tooltip, Zoom } from '@mui/material';
+import { InterventionModalData } from './InterventionModalData';
 
 interface AccordionInformationProps {
 	alertData: AlertData;
@@ -18,6 +19,8 @@ interface AccordionInformationProps {
 
 const AccordionInformation: React.FC<AccordionInformationProps> = ({ alertData, isGenerate }) => {
 	const [interventionModalVisible, setInterventionModalVisible] = useState(false);
+	const [modalVisible, setModalVisible] = useState(false);
+	const [selectedCode, setSelectedCode] = useState<string | null>(null);
 
 	const openInterventionModal = () => {
 		setInterventionModalVisible(true);
@@ -27,9 +30,26 @@ const AccordionInformation: React.FC<AccordionInformationProps> = ({ alertData, 
 		setInterventionModalVisible(false);
 	};
 
+	const openModal = (code: string) => {
+		setSelectedCode(code);
+		setModalVisible(true);
+	};
+
+	const closeModal = () => {
+		setModalVisible(false);
+		setSelectedCode(null);
+	};
+
+	const renderCodeColumn = (rowData: any) => {
+		return (
+			<p style={{ cursor: 'pointer', color: '#333' }} onClick={() => openModal(rowData.code)}>
+				{rowData.code}
+			</p>
+		);
+	};
+
 	return (
 		<div className='wrapper_accordion'>
-
 			<Accordion className='accordion'>
 				<AccordionSummary
 					expandIcon={<ArrowDropDownIcon />}
@@ -97,17 +117,14 @@ const AccordionInformation: React.FC<AccordionInformationProps> = ({ alertData, 
 								<>
 									<br />
 									<div style={{ width: '100%', borderRadius: '10px', border: '1px solid #ddd', padding: '10px' }}>
-										<span><b>Adveretencias</b></span>
+										<span><b>Advertencias</b></span>
 										<p>{alertData.details}</p>
 									</div>
 								</>
-
 							) : (
-
 								<div style={{ width: '100%', border: '1px solid #ddd', padding: '10p' }}>
 									<MarkdownRender markdownContent={alertData.details} />
 								</div>
-
 							)
 						}
 					</div>
@@ -120,11 +137,11 @@ const AccordionInformation: React.FC<AccordionInformationProps> = ({ alertData, 
 						</DataTable>
 					</div>
 					<br />
-					<span className='title'><b>Interevciones asociadas</b></span>
+					<span className='title'><b>Intervenciones asociadas</b></span>
 					<br />
 					<div>
 						<DataTable value={alertData.interventions} style={{ border: '1px solid #DFE0EF', borderRadius: '10px', overflow: 'hidden' }}>
-							<Column field="code" header="Código de la intervención" />
+							<Column field="code" header="Código de la intervención" body={renderCodeColumn} />
 							<Column field="status" header="Estado" />
 							<Column field="action" header="Marco de acción" />
 							<Column field="date" header="Fecha de creación" />
@@ -135,6 +152,11 @@ const AccordionInformation: React.FC<AccordionInformationProps> = ({ alertData, 
 					</div>
 				</AccordionDetails>
 				<InterventionModal visible={interventionModalVisible} onClose={closeInterventionModal} codeAlert={alertData.alertCode} />
+				{/* Aquí iría tu modal personalizado */}
+				{modalVisible && (
+					selectedCode ? <InterventionModalData visible={modalVisible} onHide={closeModal} intereventionId={selectedCode} /> : <></>
+
+				)}
 			</Accordion>
 		</div>
 	);

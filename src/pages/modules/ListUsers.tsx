@@ -57,7 +57,7 @@ const ListUsers = (): JSX.Element => {
   const [filters, setFilters] = useState<Filter[]>([]);
 
   // Contexto personalizado para manejar el estado del usuario
-  const { setUserId, setEpisodeId } = useUserContext();
+  const { setUserId, setEpisodeId, episodeId } = useUserContext();
 
   // Definición de las columnas para los filtros
   const columnsFilter = [
@@ -72,6 +72,7 @@ const ListUsers = (): JSX.Element => {
 
   // Efecto para cargar los datos de los pacientes
   useEffect(() => {
+
     const fetchPatientsData = async () => {
       let resp;
       if (filters.length >= 1) {
@@ -113,8 +114,14 @@ const ListUsers = (): JSX.Element => {
     };
 
     fetchPatientsData();
-    setUserId('');
   }, [page, pageSize, fetchData, filters]);
+
+
+  useEffect(() => {
+    setUserId('');
+    setEpisodeId('');
+
+  }, []);
 
   // Memorización de los datos de pacientes para mejorar el rendimiento
   const data = useMemo(() => rows, [rows]);
@@ -158,7 +165,7 @@ const ListUsers = (): JSX.Element => {
       } else {
         value = filter.value;
       }
-  
+
       return {
         field: filter.field,
         value: value,
@@ -169,7 +176,7 @@ const ListUsers = (): JSX.Element => {
       };
     });
     setPage(0);
-    
+
     setFilters(transformedFilters);
   };
 
@@ -373,7 +380,11 @@ const ListUsers = (): JSX.Element => {
         </div>
 
         <div className='container__alerts'>
-          <FormAlertsModal visible={isVisible} onClose={handleClose} />
+          {isVisible && (
+
+            <FormAlertsModal visible={isVisible} onClose={handleClose} episode_id={''} onSave={() => { }} />
+          )
+          }
           <button onClick={handleOpen} type="button" className='btn__alert'>
             Crear alerta
           </button>

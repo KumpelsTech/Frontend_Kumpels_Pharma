@@ -1,0 +1,29 @@
+.custom-dialog .intervention-details {
+	color: #333;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 20px;
+	padding: 20px;
+	background-color: #FFF;
+	border-radius: 8px;
+}
+
+.intervention-field {
+	margin-bottom: 15px;
+	display: flex;
+	flex-direction: column;
+}
+
+.intervention-field strong {
+	color: #04264B;
+	margin-bottom: 5px;
+}
+
+.comment-box {
+	width: 100%;
+	padding: 10px;
+	border: 1px solid #CCC;
+	border-radius: 4px;
+	background-color: #F5F6FA;
+	color: #333;
+}

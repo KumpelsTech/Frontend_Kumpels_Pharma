@@ -16,10 +16,13 @@ import useDebounce from '../../hooks/debounce';
 import DOMPurify from 'dompurify';
 import { MultiSelect } from 'primereact/multiselect';
 import { Toast } from 'primereact/toast';
+import { useUserContext } from '../../hooks/contextProviderDetailsPatient';
 
 interface PropsComponent {
     visible: boolean;
     onClose: () => void;
+    episode_id: string;
+    onSave: () => void;
 }
 
 interface IFormInputs {
@@ -33,10 +36,13 @@ interface IFormInputs {
     alertState: string;
 }
 
-const FormAlertsModal: React.FC<PropsComponent> = ({ visible, onClose }) => {
+const FormAlertsModal: React.FC<PropsComponent> = ({ visible, onClose, episode_id, onSave }) => {
+
     locale('es');
 
     const { authState } = useContext(AuthContext);
+
+    const { userId } = useUserContext();
 
     const [selectedPatient, setSelectedPatient] = useState('');
 
@@ -84,6 +90,8 @@ const FormAlertsModal: React.FC<PropsComponent> = ({ visible, onClose }) => {
 
     const [showToast, setShowToast] = useState(true);
 
+    const [dis, setDis] = useState(false);
+
     const onSubmit: SubmitHandler<IFormInputs> = async (data) => {
         if (selectedRiskAgent.length < 1 || selectedRiskAgent.length > 3) {
             setError('alertRiskAgent', { type: 'manual', message: 'Debes seleccionar entre 1 y 3 agentes de riesgo.' });
@@ -108,9 +116,13 @@ const FormAlertsModal: React.FC<PropsComponent> = ({ visible, onClose }) => {
         try {
             const response = await saveAlert('patients/alerts/save-generate-alert', 'POST', undefined, dataStruct);
             if (response) {
-                onClose();
                 showSuccess();
                 setShowToast(true);
+                setDis(true);
+                setTimeout(() => { onClose(), onSave(); }, 500);
+
+
+
             }
         } catch (error) {
             console.error('Error fetching alert options:', error);
@@ -118,6 +130,7 @@ const FormAlertsModal: React.FC<PropsComponent> = ({ visible, onClose }) => {
     };
 
     useEffect(() => {
+
         const fetchOptions = async () => {
             try {
                 const response = await fetchAlertOptions('patients/alerts/get-options-alerts', 'GET');
@@ -139,6 +152,36 @@ const FormAlertsModal: React.FC<PropsComponent> = ({ visible, onClose }) => {
 
         fetchOptions();
     }, [fetchAlertOptions]);
+
+    useEffect(() => {
+        showSuccess();
+        setShowToast(true);
+        if (episode_id !== null && episode_id !== undefined && episode_id !== '') {
+            const getPres = async () => {
+                const resp = await medicamentosFetch('patients/medications/get-all-medication-option', 'POST', undefined, {
+                    'page': 1,
+                    'pageSize': 1000,
+                    uuid: episode_id
+                });
+                if (resp) {
+                    if (resp.length >= 1) {
+                        const agents: { 'label': string, 'value': string }[] = [];
+
+                        resp.map(pres => {
+                            agents.push({ label: `${pres.name_format} - ${pres.medication_code}`, value: pres.medication_id });
+                        });
+
+                        setSuggAgent(agents);
+                        if (userId) {
+                            setSelectedPatientCode(userId);
+                        }
+                    }
+                }
+            };
+            getPres();
+        }
+
+    }, []);
 
     const debouncedSearch = useDebounce(async (event: any) => {
         const data = await fetchData('patients/search-patient-options', 'POST', undefined, { "pattern": event.query });
@@ -202,40 +245,22 @@ const FormAlertsModal: React.FC<PropsComponent> = ({ visible, onClose }) => {
         setInterventionModalVisible(false);
     };
 
-    useEffect(() => {
-        if (!visible) {
-            reset({
-                alertPatient: '',
-                alertName: '',
-                alertDescription: '',
-                alertWarning: '',
-                alertRiskAgent: [],
-                alertType: '',
-                alertRiskLevel: '',
-                alertState: ''
-            });
-            setSelectedPatient('');
-            setSelectedPatientCode('');
-            setSelectedRiskAgent([]);
-            setSelectedAlertType('');
-            setSelectedRiskLevel('');
-            setSelectedAlertState('');
-        }
-    }, [visible, reset]);
-
     return (
         <div className="wrapper__modal_alerts">
             <Dialog className='wrapper__modal_alerts__dialog' header="Creador de alertas" visible={visible} style={{ width: '90vw', maxWidth: '990px' }} onHide={onClose}>
                 <div className='body__content_modal'>
                     <form onSubmit={handleSubmit(onSubmit)}>
                         <div className='row__content'>
-                            <div className="p-field" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                                <label style={{ marginTop: '10px' }} className='title' htmlFor="alertPatient">Paciente</label>
-                                <AutoComplete id="alertPatient" className='autocomplete_patient' field="name" value={selectedPatient} suggestions={dataSuggestions}
-                                    completeMethod={debouncedSearch} onChange={(e) => { setSelectedPatient(e.value), setdataSuggestions([]) }} itemTemplate={itemTemplate} onSelect={onPatientSelect} />
+                            {
+                                (episode_id === undefined || episode_id === null || episode_id === '') ? <div className="p-field" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                                    <label style={{ marginTop: '10px' }} className='title' htmlFor="alertPatient">Paciente</label>
+                                    <AutoComplete id="alertPatient" className='autocomplete_patient' field="name" value={selectedPatient} suggestions={dataSuggestions}
+                                        completeMethod={debouncedSearch} onChange={(e) => { setSelectedPatient(e.value), setdataSuggestions([]) }} itemTemplate={itemTemplate} onSelect={onPatientSelect} />
 
-                                {errors.alertPatient && <small className="p-error">{errors.alertPatient.message}</small>}
-                            </div>
+                                    {errors.alertPatient && <small className="p-error">{errors.alertPatient.message}</small>}
+                                </div> : <></>
+                            }
+
                             <div className="p-field-only-read">
                                 <label className='title' htmlFor="reportedBy">Reportada por</label>
                                 <span>{authState.name}</span>
@@ -314,19 +339,22 @@ const FormAlertsModal: React.FC<PropsComponent> = ({ visible, onClose }) => {
 
                         <div className="p-field content-buttons">
                             <Button type="button" label="Cancelar" className="btn-cancel" onClick={onClose} disabled={SaveAlertOptions} />
-                            <Button type="button" label="Crear intervención" className="btn-open" onClick={openInterventionModal} disabled={SaveAlertOptions} />
-                            <Button type="submit" label="Crear" className="btn-create" loading={SaveAlertOptions} />
+                            {
+                                (episode_id === undefined || episode_id === null || episode_id === '') ? <Button type="button" label="Crear intervención" className="btn-open" onClick={openInterventionModal} disabled={SaveAlertOptions} /> : <></>
+                            }
+                            <Button type="submit" label="Crear" className="btn-create" loading={SaveAlertOptions} disabled={dis} />
                         </div>
                     </form>
                 </div>
+                {
+                    showToast && (
+                        <Toast ref={toast} />
+                    )
+                }
             </Dialog>
             <InterventionModal visible={interventionModalVisible} onClose={closeInterventionModal} codeAlert='' />
 
-            {
-                showToast && (
-                    <Toast ref={toast} />
-                )
-            }
+
 
         </div>
     );
