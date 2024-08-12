@@ -1,0 +1,210 @@
+@import './paraclinical.scss';
+@import './medication.scss';
+@import './history.scss';
+@import '../../components/accordionAlert.scss';
+@import '../../components/AlertModalData.scss';
+@import '../../components/InterventionModalData.scss';
+
+.wrapper__info__patient {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: 1fr 3fr;
+    grid-template-areas:
+        "info content"
+        "details content"
+        "details content";
+    gap: 10px;
+    min-height: 100%;
+    color: $primary-color-text;
+    max-width: 100%;
+
+    .section__header {
+        grid-area: info;
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        padding: 10px 20px;
+        overflow: hidden;
+        flex-wrap: wrap;
+        border-radius: 10px;
+        border: 1px solid $third-alternative-color;
+        box-sizing: border-box;
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .alert__card {
+        color: $primary-color-text;
+        padding: 10px;
+        border-radius: 10px;
+        font-weight: 600;
+        box-sizing: border-box;
+    }
+
+    .section__info__patient {
+        grid-area: details;
+        color: $primary-color-text;
+        border: 1px solid $third-alternative-color;
+        padding: 15px;
+        border-radius: 10px;
+        box-sizing: border-box;
+        max-width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+
+        .title {
+            color: $primary-color-text;
+            font-weight: 600;
+            border-bottom: 1px solid $secondary-alternative-color;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            max-width: 100%;
+        }
+    }
+
+    .section__content__patient {
+
+        grid-area: content;
+        border: 1px solid $third-alternative-color;
+        border-radius: 10px;
+        padding: 15px;
+        position: relative;
+        box-sizing: border-box;
+        max-width: 100%;
+        overflow: hidden;
+
+        .section__navigate {
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 30px;
+
+            &::after {
+                content: '';
+                display: block;
+                width: 100%;
+                position: relative;
+                top: -2px;
+                min-width: 100%;
+                opacity: .1;
+                background-color: #333;
+                height: 3px;
+            }
+
+
+        }
+
+        .title {
+            color: $primary-color-text;
+            font-weight: 600;
+            border-bottom: 1px solid $secondary-alternative-color;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            max-width: 100%;
+        }
+
+    }
+
+    .icon {
+        color: $secondary-alternative-color;
+        border: 1px solid;
+        padding: 5px;
+        margin: 1px;
+        border-radius: 4px;
+        background-color: $secondary-alternative-color-opacity;
+        width: 30px;
+        text-align: center;
+        margin-right: 10px;
+        font-size: .9rem;
+        font-weight: 600;
+    }
+
+    .MuiAccordionDetails-root {
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+
+        .contain-row {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+
+            p {
+                font-weight: 600;
+                color: $primary-color-text;
+
+            }
+        }
+
+        .contain-column {
+
+            p {
+                font-weight: 600;
+                color: $primary-color-text;
+
+            }
+        }
+
+        .contain-diagnostic {
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            width: 100%;
+            gap: 10px;
+            flex-wrap: wrap;
+
+            .content-diagnostic {
+                width: 1px;
+                border: 1px solid $third-alternative-color;
+                text-align: center;
+                width: 120px;
+                padding: 10px;
+                border-radius: 10px;
+                margin-right: 10px;
+            }
+
+            .description {
+                flex: 2;
+                margin-right: 10px;
+            }
+
+            .extra-column {
+                flex: 1;
+                text-align: center;
+            }
+
+            .column-container {
+                display: flex;
+                flex-direction: column;
+            }
+        }
+    }
+
+    .Mui-selected {
+        color: $secondary-alternative-color !important;
+    }
+
+    .MuiTabs-indicator {
+        background-color: $secondary-alternative-color;
+    }
+
+}
+
+.Wrapper__alert__content {
+    .btn__alert {
+        position: absolute;
+        right: 30px;
+        background-color: $secondary-alternative-color;
+        color: $secondary-color-text;
+        border: none;
+        padding: 10px 20px 10px 20px;
+        font-size: 1.2rem;
+        box-shadow: none;
+        border-radius: 20px;
+    }
+}

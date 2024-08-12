@@ -1,0 +1,33 @@
+@import '../../utils/mixins.scss';
+@import '../../components/customFilter.scss';
+
+.wrapper__table_medication {
+	padding: 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 50px;
+
+	&__content {
+		display: flex;
+		flex-direction: column;
+		gap: 25px;
+
+		.card {
+			.p-datatable-wrapper {
+				@include custom-scrollbar();
+			}
+
+			border: 1px solid $third-background-color;
+			border-radius: 10px;
+			overflow: hidden;
+		}
+
+		&__options {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+	}
+
+
+}

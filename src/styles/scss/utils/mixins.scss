@@ -1,0 +1,25 @@
+@mixin custom-scrollbar($width: 12px,
+
+	$thumb-radius: 10px) {
+	&::-webkit-scrollbar {
+		width: 7px;
+		background-color: transparent;
+		height: 8px;
+	}
+
+	&::-webkit-scrollbar-thumb {
+		background: $primary-color-20;
+		border-radius: 20px;
+		cursor: pointer;
+	}
+
+	&::-webkit-scrollbar-thumb:hover {
+		background: $primary-color-80;
+	}
+	background: transparent;
+
+	& {
+		-ms-overflow-style: -ms-autohiding-scrollbar;
+	}
+}
+

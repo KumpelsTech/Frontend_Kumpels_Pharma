@@ -1,0 +1,50 @@
+.wrapper__history {
+	padding: 20px;
+
+
+	.timeline-content {
+		flex: 1;
+		border-bottom: 1px solid $third-alternative-color;
+		p {
+			margin-bottom: 30px;
+		}
+
+		&__header{
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+	}
+
+	.timeline-item {
+		display: flex;
+		margin-bottom: 20px;
+		position: relative;
+	}
+	
+	.timeline-marker {
+		width: 20px;
+		text-align: center;
+		height: 20px;
+		border-radius: 50%;
+		padding: 1px;
+		margin-right: 10px;
+	}
+	
+	
+	.timeline-content h3 {
+		margin-top: 0;
+	}
+	
+	
+	.timeline-line {
+		position: absolute;
+		left: 10px;
+		top: 20px;
+		width: 2px;
+		height: 100%;
+		background-color: #ccc;
+	}
+}
+
+

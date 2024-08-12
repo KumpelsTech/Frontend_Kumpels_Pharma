@@ -1,0 +1,68 @@
+.login__wrapper {
+    min-width: 100%;
+    min-height: 100%;
+    background-image: url("/assets/background-image.jpg");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+    z-index: 1;
+
+
+    .overlay {
+        overflow-y: auto;
+        overflow-x: hidden;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: $auth-color;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        min-height: 100vh;
+
+        .wrapper__logo {
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+            margin: 50px;
+            opacity: 1;
+            img {
+                width: 50%;
+                min-width: 220px;
+            }
+        }
+
+        .wrapper__auth {
+
+            background-color: $primary-background-opacity;
+            width: 500px;
+            max-width: 500px;
+            min-width: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+            padding: 60px;
+            border: none;
+            margin-bottom: 20px;
+
+            button[type=submit] {
+                margin: 0 auto;
+                background-color: $secondary-alternative-color;
+                color: $secondary-color-text;
+                position: relative;
+                border-radius: 20px;
+                padding: 10px;
+                width: 100%;
+                text-align: center;
+                &:hover {
+                    opacity: .8;
+                }
+            }
+        }
+    }
+}

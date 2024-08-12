@@ -1,0 +1,163 @@
+@import '../utils/mixins.scss';
+
+.wrapper__modal_alerts__dialog {
+	background-color:
+		$primary-background-color;
+
+	.p-dialog-content {
+		@include custom-scrollbar();
+	}
+}
+
+.dialog__intervention{
+	background-color:
+	$primary-background-color;
+
+	.p-dialog-content {
+		@include custom-scrollbar();
+   }
+}
+
+
+.body__content_modal {
+	padding: 20px;
+	position: relative;
+	top: -20px;
+
+	.row__content {
+		display: flex;
+		justify-content: space-between;
+		margin-bottom: 30px;
+		gap: 30px;
+
+		.title {
+			color: $primary-color-text;
+			font-weight: 600;
+		}
+
+		.p-field-only-read {
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+			padding: 10px;
+			padding-left: 0px;
+			border-bottom: 1px solid $third-alternative-color;
+			width: 100%;
+		}
+
+		.p-field {
+			width: 100%;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+			outline: none;
+
+			.p-dropdown {
+
+				color: #333;
+				border: 1px solid transparent;
+				box-shadow: none;
+				border-bottom: 1px solid $third-alternative-color ;
+
+				&:focus {
+					border: 1px solid $secondary-alternative-color;
+					box-shadow: none;
+				}
+
+				&:hover {
+					border: 1px solid $secondary-alternative-color;
+					box-shadow: none;
+				}
+			}
+
+			.p-multiselect {
+				color: #333;
+				border: 1px solid transparent;
+				box-shadow: none;
+				border-bottom: 1px solid $third-alternative-color ;
+
+				&:focus {
+					border: 1px solid $secondary-alternative-color;
+					box-shadow: none;
+				}
+
+				&:hover {
+					border: 1px solid $secondary-alternative-color;
+					box-shadow: none;
+				}
+			}
+
+			.autocomplete_patient {
+
+				color: #333;
+				border: 1px solid transparent;
+				box-shadow: none;
+				border-bottom: 1px solid $third-alternative-color ;
+
+				input {
+					border: none;
+					box-shadow: none;
+					width: 95%;
+				}
+
+				&:focus {
+					border: 1px solid $secondary-alternative-color;
+					box-shadow: none;
+				}
+
+				&:hover {
+					border: 1px solid $secondary-alternative-color;
+					box-shadow: none;
+				}
+			}
+		}
+
+		.textarea-vertical-only {
+			resize: vertical;
+
+			width: 100%;
+
+			&:focus {
+				border: 1px solid $secondary-alternative-color;
+				box-shadow: none;
+			}
+
+			&:hover {
+				border: 1px solid $secondary-alternative-color;
+				box-shadow: none;
+			}
+		}
+	}
+
+	.content-buttons {
+		display: flex;
+		justify-content: end;
+		gap: 20px;
+
+		.btn-cancel {
+			border: none;
+			background-color: transparent;
+			color: #949494;
+		}
+
+		.btn-open {
+			border: 1px solid $secondary-alternative-color;
+			background-color: transparent;
+			color: $secondary-alternative-color;
+			padding: 10px;
+			padding-left: 30px;
+			padding-right: 30px;
+			border-radius: 50px;
+		}
+
+		.btn-create {
+			background-color: $secondary-alternative-color;
+			border: none;
+			color: $secondary-color-text;
+			padding: 10px;
+			padding-left: 30px;
+			padding-right: 30px;
+			border-radius: 50px;
+		}
+	}
+}

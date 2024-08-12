@@ -1,0 +1,16 @@
+{
+	"plugins": [],
+	"source": {
+		"include": [
+			"src"
+		],
+		"includePattern": ".tsx$",
+		"exclude": [
+			"node_modules"
+		]
+	},
+	"opts": {
+		"recurse": true,
+		"destination": "./public/docs"
+	}
+}
