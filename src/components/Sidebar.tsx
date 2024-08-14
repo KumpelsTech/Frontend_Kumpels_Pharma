@@ -5,7 +5,7 @@ import { SidebarProps } from '../interfaces/componentsInterface';
 import AuthContext from '../hooks/auth/authContextProvider';
 import { useFetch } from '../hooks/useFetch';
 import { RouteI } from '../interfaces/routesIterface';
-
+import logoKumpelsPharma from "/assets/LogoKumpelsGris.png"
 /**
  * Sidebar Componente para la barra lateral de navegación.
  * @param {SidebarProps} props - Props para el componente Sidebar.
@@ -67,7 +67,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isSidebarCollapsed }: SidebarProps) =
       <section className="controls" style={{ maxWidth }}>
         <div className='controls__img' style={{ padding: isSidebarCollapsed ? '10px' : '20px', minWidth: isSidebarCollapsed ? '0px' : '40px' }} >
           <img
-            src={isSidebarCollapsed ? "/assets/iconReduceKumpels.svg" : "/assets/LogoKumpelsGris.png"}
+            src={isSidebarCollapsed ? "/assets/iconReduceKumpels.svg" : logoKumpelsPharma}
             alt="Logo de Kumpels Pharma"
           />
         </div>

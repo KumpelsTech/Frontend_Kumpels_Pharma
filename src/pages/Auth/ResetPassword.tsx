@@ -12,7 +12,7 @@ import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import { validatePassword } from '../../validators/validators';
 import { userPassword } from '../../interfaces/usersInterface';
 import { useFetch } from '../../hooks/useFetch';
-
+import logoKumpelsPharma from "/assets/LogoKumpelsGris.png";
 /**
 * Componente para restablecer la contraseña de un usuario utilizando un token.
 * @module ResetPassword
@@ -136,7 +136,7 @@ const ResetPassword = (): JSX.Element => {
 			<a href="https://www.kumpels.com.co" style={{ position: 'absolute', top: '10px', left: '10px', color: '#FFF', cursor: 'pointer', zIndex: '2' }}>kumpels.com.co</a>
 			<div className="overlay">
 				<section className="wrapper__logo">
-					<img src="/assets/LogoKumpelsGris.png" alt="Logo de Kumpels Pharma" />
+					<img src={logoKumpelsPharma} alt="Logo de Kumpels Pharma" />
 				</section>
 				<section className="wrapper__auth">
 					{showErrorAlert && (
