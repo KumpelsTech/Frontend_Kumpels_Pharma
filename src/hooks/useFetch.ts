@@ -2,7 +2,7 @@ import { useCallback, useContext, useState } from 'react';
 import axios from 'axios';
 import AuthContext from './auth/authContextProvider';
 
-const BASE_URL = 'http://localhost:3000/';
+const BASE_URL = 'https://api.kumpels.com.co/';
 const API_VERSION = 'v1/';
 
 /**
