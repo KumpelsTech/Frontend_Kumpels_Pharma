@@ -22,6 +22,7 @@
     "dompurify": "^3.1.5",
     "framer-motion": "^11.2.4",
     "jwt-decode": "^4.0.0",
+    "kumpels-front-end": "file:",
     "primereact": "^10.6.6",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",

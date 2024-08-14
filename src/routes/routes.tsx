@@ -46,7 +46,7 @@ const Medicines: LazyExoticComponent<() => JSX.Element> = lazy(
  * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente Paraclinical.
  */
 const Paraclinical: LazyExoticComponent<() => JSX.Element> = lazy(
-    () => import(/* webpackChunkName: "Paraclinical" */ "../pages/modules/Paraclinical")
+    () => import(/* webpackChunkName: "Paraclinical" */ "../pages/modules/paraclinical")
 );
 
 /**
