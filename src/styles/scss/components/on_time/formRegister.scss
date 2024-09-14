@@ -1,0 +1,106 @@
+.form__register__wrapper {
+	width: 100%;
+	min-width: 100%;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	text-align: center;
+
+	&>span {
+		margin-top: 40px;
+		margin-bottom: 40px;
+		color: $primary-color-text;
+		font-size: px-to-rem(20);
+	}
+
+	&__info {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 15px;
+		color: $primary-color-text;
+		font-size: px-to-rem(20);
+		margin-bottom: 30px;
+		text-align: center;
+	}
+
+	&__option {
+		display: flex;
+		gap: 10px;
+		flex-wrap: wrap;
+		justify-content: center;
+		
+
+		.btn {
+			border: none;
+			background-color: $primary-color-40;
+			padding: 15px;
+			border-radius: 50px;
+			width: px-to-rem(190);
+			color: white;
+		}
+	}
+
+	&__field {
+		width: 100%;
+		display: flex;
+		justify-content: center;
+
+		.custom-input {
+			width: 50%;
+			@include respond-to('small') {
+				width: 100%;
+			}
+		}
+
+		.custom-input input {
+			border: none;
+			border-bottom: 1px solid $primary-color-40;
+			border-radius: 0;
+			box-shadow: none;
+			outline: none;
+			width: 100%;
+			background-color: transparent;
+			margin-bottom: 30px;
+			width: 100%;
+			padding: 10px;
+		}
+
+		.custom-input input:focus {
+			border-bottom: 2px solid $primary-color;
+		}
+	}
+
+	&__options {
+		margin-top: 30px;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		width: 100%;
+		justify-content: center;
+		align-items: center;
+
+		.btn {
+			font-weight: 600;
+			border: none;
+			background-color: $primary-color-40;
+			padding: 15px;
+			border-radius: 50px;
+			width: 50%;
+			color: white;
+			font-size: px-to-rem(20);
+
+			@include respond-to('small') {
+				width: 100%;
+			}
+		}
+
+		.btn-success {
+			background-color: $primary-color;
+		}
+
+
+	}
+
+}

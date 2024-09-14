@@ -1,0 +1,82 @@
+@import '../../components/pharma/formAlerts.scss';
+@import '../../utils/mixins.scss';
+
+.table-container {
+    position: relative;
+
+    .wrapper__table {
+        border: 1px solid $third-alternative-color;
+        border-radius: 10px;
+
+        .table__footer {
+            padding: 15px;
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: flex-end
+        }
+
+    }
+
+    .p-datatable-wrapper {
+        @include custom-scrollbar();
+    }
+
+    .select__assign {
+        outline: none;
+        box-shadow: none;
+        border-radius: 6px;
+        overflow: hidden;
+        font-size: .9rem;
+
+    }
+}
+
+
+.container__alerts {
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+
+    .btn__alert {
+        background-color: $secondary-alternative-color;
+        color: $secondary-color-text;
+        border: none;
+        padding: 10px 20px 10px 20px;
+        font-size: 1.2rem;
+        box-shadow: none;
+        border-radius: 20px;
+    }
+}
+
+.paginator-container {
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+
+    button {
+        border-radius: 5px;
+        height: 40px;
+        margin: 2px;
+        font-weight: 600;
+    }
+
+    .p-highlight {
+        background-color: $primary-color;
+        color: $secondary-color-text;
+
+    }
+}
+
+.btn_delete_auto_assign {
+    background-color: $secondary-error-color;
+    border: none;
+    width: 100%;
+}
+
+.btn_auto_assign {
+    background-color: $alternative-color;
+    border: none;
+    width: 100%;
+}

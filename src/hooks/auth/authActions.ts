@@ -8,8 +8,8 @@ export type AuthAction = {
   payload: {
     authTokenAccess: string;
     id?: string;
-    role?: string;
-    permissions?: string;
+    role?: string[];
+    permissions?: string[];
     name?: string;
   }
 } | {

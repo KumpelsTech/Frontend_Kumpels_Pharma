@@ -6,5 +6,10 @@
 
 @import './layout/auth.scss';
 @import './layout/layout';
-@import './layout/modules/listUsers.scss';
-@import './layout/modules/infoPatient.scss';
+@import './layout/pharma/listUsers.scss';
+@import './layout/on_time/listUsers.scss';
+@import './layout/on_time/infoPatient.scss';
+@import './layout/on_time/generalStatus.scss';
+@import './layout/on_time/readQr.scss';
+@import './layout/on_time/registerQr.scss';
+@import './layout/pharma/infoPatient.scss';

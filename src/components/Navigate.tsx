@@ -2,7 +2,7 @@ import React from 'react';
 import Tab from '@mui/material/Tab';
 import Box from '@mui/material/Box';
 import Tabs, { tabsClasses } from '@mui/material/Tabs';
-import { NavigateProps } from '../interfaces/componentsInterface';
+import { NavigateProps } from '../interfaces/pharma/componentsInterface';
 
 /**
  * Componente de navegación por pestañas.

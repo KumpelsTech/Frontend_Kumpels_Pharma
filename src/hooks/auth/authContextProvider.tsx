@@ -1,7 +1,7 @@
 import React, { createContext, useReducer, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AuthActionEnum } from "./authActions";
-import authReducer, { AuthState, defaultAuthState, UserData } from "./authReducer";
+import { AuthActionEnum } from "./AuthActions";
+import authReducer, { AuthState, defaultAuthState, UserData } from "./AuthReducer";
 import { jwtDecode } from "jwt-decode";
 
 /**
@@ -41,7 +41,6 @@ const authCtx = createContext<AuthContext>({
  */
 export const AuthContextProvider = (props: AuthProviderProps) => {
   const { children } = props;
-
   const [authState, authDispatch] = useReducer(authReducer, defaultAuthState);
   const [contextLoaded, setContextLoaded] = useState(false);
   const navigate = useNavigate();
@@ -68,7 +67,6 @@ export const AuthContextProvider = (props: AuthProviderProps) => {
     (props: UserData) => {
       const { authTokenAccess } = props;
       const data: UserData = jwtDecode(authTokenAccess);
-
       authDispatch({
         type: AuthActionEnum.LOG_IN,
         payload: {

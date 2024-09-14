@@ -8,11 +8,11 @@ import Button from '@mui/material/Button';
 import FormControl from '@mui/material/FormControl';
 import Alert from '@mui/material/Alert';
 import CircularProgress from '@mui/material/CircularProgress';
-import AuthContext from '../../hooks/auth/authContextProvider';
+import AuthContext from '../../hooks/auth/AuthContextProvider';
 import { validateEmail, validatePassword } from '../../validators/validators';
-import { useFetch } from "../../hooks/useFetch";
-import { UserData } from '../../hooks/auth/authReducer';
-import { userLogin } from '../../interfaces/usersInterface';
+import { useFetch } from "../../hooks/UseFetch";
+import { UserData } from '../../hooks/auth/AuthReducer';
+import { userLogin } from '../../interfaces/pharma/usersInterface';
 import { useNavigate } from 'react-router-dom';
 
 /**
@@ -110,7 +110,7 @@ const SignIn = (): JSX.Element => {
 		<section className="signin__wrapper">
 			{/* Renderiza una alerta de error si showErrorAlert es verdadero */}
 			{showErrorAlert && (
-				<Alert variant="filled" style={{ width: '100%', marginBottom: '30px' }} severity="error">
+				<Alert variant="filled" style={{ marginBottom: '30px' }} severity="error">
 					Verifique sus datos, no se ha podido iniciar sesión
 				</Alert>
 			)}

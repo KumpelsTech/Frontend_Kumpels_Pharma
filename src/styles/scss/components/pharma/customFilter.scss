@@ -1,0 +1,130 @@
+@import '../../utils/functions.scss';
+
+
+.dynamic-filters {
+    position: relative;
+    display: inline-block;
+
+    .filter-button {
+        background-color: transparent;
+        color: transparent;
+        text-align: center;
+
+        cursor: pointer;
+        border: none;
+        color: $secondary-alternative-color;
+
+        &:hover {
+            opacity: 0.7;
+        }
+    }
+
+    .filter-button-export {
+        background-color: transparent;
+        border: none;
+        color: $third-success-color;
+        text-align: center;
+
+        cursor: pointer;
+
+        &:hover {
+            opacity: 0.7;
+        }
+    }
+
+    .filter-menu {
+        position: absolute;
+        left: px-to-rem(0); /* 0px */
+        right: px-to-rem(-10); /* -10px */
+        min-width: px-to-rem(640); /* 640px */
+        max-width: px-to-rem(700); /* 700px */
+        background: $primary-background-color;
+        border: 1px solid $secondary-background-color;
+        box-shadow: 0 px-to-rem(4) px-to-rem(8) rgba(0, 0, 0, 0.1);
+        border-radius: px-to-rem(8); /* 8px */
+        overflow: hidden;
+        z-index: 1000;
+        padding: px-to-rem(20); /* 20px */
+        box-sizing: border-box;
+        font-size: px-to-rem(15); /* 15px */
+        border: 1px solid $secondary-alternative-color;
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid $third-alternative-color;
+            padding-bottom: px-to-rem(10); /* 10px */
+            margin-bottom: px-to-rem(10); /* 10px */
+
+            span {
+                margin: 0;
+                font-weight: 600;
+                color: $primary-color;
+            }
+
+            .close-button {
+                background: none;
+                border: none;
+                cursor: pointer;
+
+                &:hover {
+                    color: $error-color;
+                }
+            }
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: px-to-rem(10); /* 10px */
+
+            .filter-select,
+            .filter-input {
+                flex: 1;
+                margin-right: px-to-rem(10); /* 10px */
+                padding: px-to-rem(5); /* 5px */
+                border: 1px solid $primary-color-40;
+                border-radius: px-to-rem(4); /* 4px */
+                color: $primary-color-text;
+            }
+
+            .remove-button {
+                background: none;
+                border: none;
+                color: $secondary-error-color;
+                cursor: pointer;
+
+                &:hover {
+                    opacity: 0.8;
+                }
+            }
+        }
+
+        .filter-actions {
+            display: flex;
+            justify-content: space-between;
+
+            .action-button {
+                padding: px-to-rem(10); /* 10px */
+                border: none;
+                border-radius: px-to-rem(10); /* 10px */
+                cursor: pointer;
+                background-color: $secondary-alternative-color;
+                color: $secondary-color-text;
+
+                &:hover {
+                    opacity: 0.8;
+                }
+
+                &.apply-button {
+                    background-color: $third-success-color;
+
+                    &:hover {
+                        opacity: 0.8;
+                    }
+                }
+            }
+        }
+    }
+}

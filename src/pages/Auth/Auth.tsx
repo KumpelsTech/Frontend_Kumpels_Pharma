@@ -1,5 +1,5 @@
 import { Outlet } from 'react-router-dom';
-import logoKumpelsPharma from "/assets/LogoKumpelsGris.png"
+
 /**
  * Componente de diseño para la autenticación.
  * 
@@ -12,10 +12,13 @@ import logoKumpelsPharma from "/assets/LogoKumpelsGris.png"
 const Auth = (): JSX.Element => {
   return (
     <section className="login__wrapper">
-      <a href="https://www.kumpels.com.co" style={{ position: 'absolute', top: '10px', left: '10px', color: '#FFF', cursor: 'pointer', zIndex: '2' }}>kumpels.com.co</a>
+
       <div className="overlay">
+        <div className='btn__page'>
+          <a href="https://www.kumpels.com.co" style={{ position: 'absolute', top: '10px', left: '10px', color: '#FFF', cursor: 'pointer', zIndex: '2' }}>kumpels.com.co</a>
+        </div>
         <section className="wrapper__logo">
-          <img src={logoKumpelsPharma} alt="Logo de Kumpels Pharma" />
+          <img src="/assets/logo-general.png" alt="Logo de Kumpels Pharma" />
         </section>
         <section className="wrapper__auth">
           <Outlet />

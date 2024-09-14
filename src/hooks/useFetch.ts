@@ -1,9 +1,18 @@
 import { useCallback, useContext, useState } from 'react';
 import axios from 'axios';
-import AuthContext from './auth/authContextProvider';
+import AuthContext from './auth/AuthContextProvider';
 
-const BASE_URL = 'https://api.kumpels.com.co/';
-const API_VERSION = 'v1/';
+// Mapeo de servicios y sus respectivas URLs
+const serviceBaseURLs: Record<string, { baseURL: string; apiVersion: string }> = {
+    'pharma': {
+        baseURL: import.meta.env.VITE_BASE_URL || 'http://localhost:3000/',
+        apiVersion: import.meta.env.VITE_API_VERSION || 'v1/',
+    },
+    'on-time': {
+        baseURL: import.meta.env.VITE_BASE_URL_ONTIME || 'http://localhost:3001/',
+        apiVersion: import.meta.env.VITE_API_VERSION_ONTIME || 'v1/',
+    },
+};
 
 /**
  * Hook personalizado para realizar peticiones HTTP con manejo de autenticación automática.
@@ -11,32 +20,48 @@ const API_VERSION = 'v1/';
  * 
  * @template RequestData Tipo de datos de la solicitud.
  * @template ResponseData Tipo de datos de la respuesta esperada.
- * @returns {{ fetchData: (endPoint: string, method: string, queryParams?: Record<string, any>, data?: RequestData, tokenAux?: string) => Promise<ResponseData | undefined>, loading: boolean, error: any }} Objeto con funciones y estados para realizar peticiones HTTP.
+ * @returns {{
+ *   fetchData: (
+ *     endPoint: string, 
+ *     method: string, 
+ *     queryParams?: Record<string, any>, 
+ *     data?: RequestData, 
+ *     tokenAux?: string, 
+ *     service?: 'pharma' | 'on-time' // Opción para seleccionar el servicio
+ *   ) => Promise<ResponseData | undefined>, 
+ *   loading: boolean, 
+ *   error: any 
+ * }} Objeto con funciones y estados para realizar peticiones HTTP.
  */
-export function useFetch<RequestData, ResponseData>(): { fetchData: (endPoint: string, method: string, queryParams?: Record<string, any>, data?: RequestData, tokenAux?: string) => Promise<ResponseData | undefined>; loading: boolean; error: any; } {
+export function useFetch<RequestData, ResponseData>(): {
+    fetchData: (
+        endPoint: string,
+        method: string,
+        queryParams?: Record<string, any>,
+        data?: RequestData,
+        tokenAux?: string,
+        service?: 'pharma' | 'on-time' // Opción para seleccionar el servicio
+    ) => Promise<ResponseData | undefined>;
+    loading: boolean;
+    error: any;
+} {
     const { authState, refreshAccessToken, globalLogOutDispatch } = useContext(AuthContext) || { authState: {}, refreshAccessToken: () => { }, globalLogOutDispatch: () => { } };
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<any>(null);
 
-    /**
-     * Función para refrescar el token de acceso.
-     * Se utiliza internamente para renovar el token de acceso cuando es necesario.
-     * 
-     * @returns {Promise<string | null>} Token de acceso renovado o null si no se pudo renovar.
-     */
     const refreshAccessTokenF = useCallback(async () => {
         try {
-            const url = `${BASE_URL}${API_VERSION}auth/refresh-token`;
+            const { baseURL, apiVersion } = serviceBaseURLs.pharma; // Siempre usar el servicio 'pharma' por defecto
+            const url = `${baseURL}${apiVersion}auth/refresh-token`;
             const response = await axios.post(url, {}, {
                 withCredentials: true,
                 headers: {
                     'Content-Type': 'application/json',
-                }
+                },
             });
 
             return response.data.authTokenAccess;
-
         } catch (error) {
             if (axios.isAxiosError(error) && error.response && (error.response.status === 403 || error.response.status === 401)) {
                 globalLogOutDispatch();
@@ -47,20 +72,21 @@ export function useFetch<RequestData, ResponseData>(): { fetchData: (endPoint: s
         }
     }, [globalLogOutDispatch]);
 
-    /**
-     * Función para realizar peticiones HTTP.
-     * 
-     * @param {string} endPoint Endpoint de la API al que se realiza la petición.
-     * @param {string} method Método HTTP (GET, POST, PUT, DELETE, etc.).
-     * @param {Record<string, any>} [queryParams] Parámetros de consulta para la URL.
-     * @param {RequestData} [data] Datos a enviar en la solicitud.
-     * @param {string} [tokenAux] Token de acceso opcional para esta solicitud específica.
-     * @returns {Promise<ResponseData | undefined>} Promesa que resuelve con los datos de la respuesta o undefined si hay un error.
-     */
-    const fetchData = useCallback(async (endPoint: string, method: string, queryParams?: Record<string, any> | undefined, data?: RequestData | undefined, tokenAux?: string | undefined) => {
+    const fetchData = useCallback(async (
+        endPoint: string,
+        method: string,
+        queryParams?: Record<string, any>,
+        data?: RequestData,
+        tokenAux?: string,
+        service: 'pharma' | 'on-time' = 'pharma' // Por defecto 'pharma'
+    ) => {
         setLoading(true);
         setError(null);
-        let url = `${BASE_URL}${API_VERSION}${endPoint}`;
+
+        // Obtener baseURL y apiVersion basados en el servicio
+        const { baseURL, apiVersion } = serviceBaseURLs[service] || serviceBaseURLs.pharma;
+
+        let url = `${baseURL}${apiVersion}${endPoint}`;
 
         if (queryParams) {
             const queryString = new URLSearchParams(queryParams).toString();
@@ -78,7 +104,7 @@ export function useFetch<RequestData, ResponseData>(): { fetchData: (endPoint: s
                     'Content-Type': 'application/json',
                     ...(tokenToUse && { 'Authorization': `Bearer ${tokenToUse}` }),
                 },
-                data
+                data,
             });
 
             return response.data;
@@ -97,7 +123,7 @@ export function useFetch<RequestData, ResponseData>(): { fetchData: (endPoint: s
                                     'Content-Type': 'application/json',
                                     'Authorization': `Bearer ${newAccessToken}`,
                                 },
-                                data
+                                data,
                             });
                             return retryResponse.data;
                         }

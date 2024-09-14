@@ -1,0 +1,107 @@
+@import '../../utils/mixins.scss';
+@import '../../components/on_time/formRegister.scss';
+
+.register__wrapper {
+	width: 100%;
+	height: 100%;
+	min-width: 100%;
+	min-height: 100%;
+	overflow-y: auto;
+	background-color: $primary-color;
+	display: flex;
+	flex-direction: column;
+	gap: px-to-rem(30);
+	overflow-x: hidden;
+
+	&__header {
+		width: 100%;
+		height: px-to-rem(100);
+		font-size: px-to-rem(30);
+		display: flex;
+		background-color: $secondary-alternative-color;
+		width: 100%;
+		justify-content: space-between;
+		padding: px-to-rem(10);
+		margin-top: 15px;
+
+		.wrapper__logo {
+			margin-left: px-to-rem(10);
+			height: 100%;
+			width: px-to-rem(40);
+			display: flex;
+			align-items: center;
+
+			img {
+				width: 100%;
+			}
+		}
+
+		.content__profile {
+			display: flex;
+			gap: px-to-rem(15);
+			margin-right: px-to-rem(15);
+			align-items: center;
+			color: $primary-background-color;
+		}
+
+		.option-icon {
+			.btn__logout {
+				background-color: transparent;
+				border: none;
+				color: $primary-background-color;
+			}
+
+		}
+
+	}
+
+	&__logo {
+		width: 100%;
+		text-align: center;
+
+		img {
+			width: 60%;
+			max-width: 60%;
+
+		}
+	}
+
+	&__content {
+
+		margin: 20px;
+		margin-bottom: px-to-rem(100);
+		background-color: $third-background-color;
+		border-radius: px-to-rem(20);
+		padding: px-to-rem(40);
+
+		.qr-reader {
+			width: 100%;
+			height: 100%;
+			position: relative;
+
+			.qr-box {
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				transform: translate(-50%, -50%);
+				width: 100%;
+				height: 100%;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				background-color: transparent;
+
+				img {
+					width: 100%;
+				}
+			}
+
+			video {
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+			}
+		}
+
+	}
+}

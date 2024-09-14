@@ -1,0 +1,195 @@
+@import '../../utils/functions.scss';
+@import './dispensation.scss';
+
+.wrapper__info__ontime-patient {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: px-to-rem(320) 3fr;
+    grid-template-areas:
+        "info content"
+        "details content"
+        "details content";
+    gap: 10px;
+    min-height: 100%;
+    color: $primary-color-text;
+    max-width: 100%;
+
+
+    @include respond-to('large') {
+        grid-template-columns: px-to-rem(220) 1fr;
+        grid-template-areas:
+            "info details"
+            "content content";
+    }
+
+
+    @include respond-to('small') {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "info"
+            "details"
+            "content";
+    }
+
+
+    .section__header {
+        grid-area: info;
+        display: flex;
+        align-items: center;
+        padding: 10px 20px;
+        flex-wrap: wrap;
+        border-radius: 10px;
+        border: 1px solid $third-alternative-color;
+        max-width: px-to-rem(320);
+        max-width: px-to-rem(320);
+
+        @include respond-to('large') {
+            max-width: 100%;
+            align-items: start;
+            justify-content: center;
+        }
+
+    }
+
+    .alert__card {
+        color: $primary-color-text;
+        padding: 10px;
+        border-radius: 10px;
+        font-weight: 600;
+        box-sizing: border-box;
+    }
+
+    .section__info__patient {
+        grid-area: details;
+        color: $primary-color-text;
+        border: 1px solid $third-alternative-color;
+        padding: 15px;
+        border-radius: 10px;
+        box-sizing: border-box;
+        max-width: px-to-rem(320);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+
+
+        .title {
+            color: $primary-color-text;
+            font-weight: 600;
+            border-bottom: 1px solid $secondary-alternative-color;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            max-width: 100%;
+        }
+
+        @include respond-to('large') {
+            max-width: 100%;
+
+        }
+    }
+
+    .section__content__patient {
+        grid-area: content;
+        border: 1px solid $third-alternative-color;
+        border-radius: 10px;
+        padding: 15px;
+        position: relative;
+        box-sizing: border-box;
+        max-width: 100%;
+        overflow: hidden;
+
+        &__content {
+            display: grid;
+            grid-template-columns: 1fr;
+            grid-template-rows: 1fr 1fr 1fr;
+            gap: 20px;
+            flex-wrap: wrap;
+
+            .contain-column {
+                flex: 1;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                flex-direction: column;
+
+                justify-self: center;
+                width: 100%;
+
+            }
+
+            .contain-row {
+                justify-content: space-between;
+                display: flex;
+                gap: 20px;
+
+                @include respond-to('large') {
+                    justify-content: center;
+
+                }
+
+                @include respond-to('small') {
+                    justify-content: space-between;
+                }
+
+            }
+        }
+
+        .section__navigate {
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 30px;
+
+            &::after {
+                content: '';
+                display: block;
+                width: 100%;
+                position: relative;
+                top: -2px;
+                min-width: 100%;
+                opacity: .1;
+                background-color: #333;
+                height: 3px;
+            }
+        }
+
+        .title {
+            color: $primary-color-text;
+            font-weight: 600;
+            border-bottom: 1px solid $secondary-alternative-color;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            max-width: 100%;
+        }
+    }
+
+    .icon {
+        color: $secondary-alternative-color;
+        border: 1px solid;
+        padding: 5px;
+        margin: 1px;
+        border-radius: 4px;
+        background-color: $secondary-alternative-color-opacity;
+        width: 30px;
+        text-align: center;
+        margin-right: 10px;
+        font-size: .9rem;
+        font-weight: 600;
+
+        @include respond-to('small') {
+            width: 25px;
+            font-size: .8rem;
+        }
+    }
+
+    .Mui-selected {
+        color: $secondary-alternative-color !important;
+    }
+
+    .MuiTabs-indicator {
+        background-color: $secondary-alternative-color;
+    }
+
+
+
+}

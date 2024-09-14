@@ -1,0 +1,72 @@
+@import '../../utils/functions.scss';
+
+.distribution__wrapper {
+    &__steps {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: px-to-rem(15);
+
+        .general-button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: $alternative-color;
+            width: px-to-rem(90);
+            padding: px-to-rem(6);
+            font-size: px-to-rem(17);
+            border-radius: px-to-rem(30);
+            border: 1px solid $primary-color-text;
+            color: $primary-color-text;
+            text-align: center;
+        }
+    }
+
+}
+
+.dispensation__wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    &__steps {
+        text-align: center;
+        display: flex;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 10px;
+        gap: 90px;
+
+        .steps-container {
+            padding: 5px;
+            text-align: center;
+            width: 110px;
+            &__btn__status {
+                width: 100%;
+                border: 1px solid;
+                padding: 10px;
+                border-radius: 20px;
+                font-size: px-to-rem(25);
+                margin-bottom: 10px;
+            }
+        }
+
+        .general-button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: $alternative-color;
+            width: px-to-rem(90);
+            padding: px-to-rem(6);
+
+            border-radius: px-to-rem(30);
+            border: 1px solid $primary-color-text;
+            color: $primary-color-text;
+            text-align: center;
+        }
+    }
+
+}

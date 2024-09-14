@@ -16,6 +16,7 @@
 	&::-webkit-scrollbar-thumb:hover {
 		background: $primary-color-80;
 	}
+
 	background: transparent;
 
 	& {
@@ -23,3 +24,25 @@
 	}
 }
 
+
+$breakpoints: (
+	'small': 480px,
+	'medium': 768px,
+	'large': 1024px,
+	'xlarge': 1200px
+);
+
+
+@mixin respond-to($breakpoint) {
+	$breakpoint-value: map-get($breakpoints, $breakpoint);
+
+	@if $breakpoint-value {
+		@media (max-width: $breakpoint-value) {
+			@content;
+		}
+	}
+
+	@else {
+		@warn "No se ha encontrado el breakpoint: #{$breakpoint}";
+	}
+}

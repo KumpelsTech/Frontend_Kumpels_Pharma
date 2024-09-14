@@ -8,6 +8,7 @@ export interface RouteI {
 	icon?: string,
 	children?: RouteI[],
 	Component: LazyExoticComponent<JSXComponent> | JSXComponent;
+	requireQrAccess?: boolean,
 	isOption: boolean;
 }
 

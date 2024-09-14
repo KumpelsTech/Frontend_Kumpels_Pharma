@@ -8,12 +8,24 @@ export const tabLabels = [
     "Historial"
 ];
 
+export const tabLabelsOnTime = [
+    "Dispensación",
+    "Entrega",
+    "Devoluciones"
+];
+
 export const tabPaths = [
     "medicines",
     "paraclinical",
     "alerts",
     "interventions",
     "history"
+];
+
+export const tabPathsOntime = [
+    "dispensation",
+    "delivery",
+    "returns"
 ];
 
 export interface AssignPatientsProps {

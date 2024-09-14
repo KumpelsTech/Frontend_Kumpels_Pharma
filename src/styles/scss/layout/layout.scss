@@ -1,6 +1,8 @@
 @import '../components/sidebar.scss';
-@import '../components/searchInput.scss';
+@import '../components/pharma/searchInput.scss';
 @import '../utils/mixins.scss';
+@import '../utils/functions.scss';
+
 body {
     min-height: 100vh;
     min-width: 100vw;
@@ -8,6 +10,7 @@ body {
     font-family: $primary-typography;
     font-optical-sizing: auto;
     background-color: $secondary-background-color;
+    font-size: px-to-rem(16); // Tamaño base de fuente
 }
 
 #root {
@@ -15,11 +18,13 @@ body {
     min-width: 100%;
     overflow-y: hidden;
     overflow-x: hidden;
+    font-size: px-to-rem(16); // Tamaño base de fuente
 }
 
 .layout__wrapper {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto 1fr; // 10px a rem
+
 
     .sidebar {
         display: flex;
@@ -34,57 +39,63 @@ body {
             overflow-y: auto;
             overflow-x: hidden;
             z-index: 2;
+            width: 100%;
         }
 
         .btn-side {
             z-index: 2;
             position: relative;
-            left: 10px;
+            left: px-to-rem(10); // 10px a rem
             align-self: center;
             background-color: $primary-color;
             border-radius: 50%;
-            font-size: .8rem;
+            font-size: px-to-rem(12); // 12px a rem
             font-weight: 600;
             color: $secondary-color-text;
-            height: 25px;
-            width: 20px;
+            height: px-to-rem(25); // 25px a rem
+            width: px-to-rem(20); // 20px a rem
             display: flex;
             align-items: center;
             cursor: pointer;
 
             i {
                 position: relative;
-                top: 1px;
-                left: -2px;
+                top: px-to-rem(1); // 1px a rem
+                left: px-to-rem(-2); // -2px a rem
             }
         }
     }
 
     .content {
-        padding-right: 15px;
-        padding-left: 5px;
         display: grid;
         overflow-y: hidden;
-        min-width: 100%;
         min-height: 100vh;
+        height: 100vh;
         max-height: 100vh;
-        grid-template-rows: auto auto 1fr auto;
+        grid-template-rows: px-to-rem(55) auto 1fr px-to-rem(10);
+        grid-template-columns: auto;
         z-index: 1;
         transition: margin-left 0.2s ease;
+        padding: 10px;
+
+        .header__responsive {
+            display: none;
+        }
 
         .header {
             background-color: $primary-background-color;
             justify-content: space-between;
             align-items: center;
-            border-radius: 10px;
-            padding: 10px;
+            border-radius: px-to-rem(10); // 10px a rem
+            padding: px-to-rem(10); // 10px a rem
             display: flex;
-            margin-top: 10px;
-            margin-left: 10px;
-            padding-left: 20px;
-            padding-right: 20px;
-            height: 50px;
-            border: 1px solid $third-background-color;
+            margin-top: px-to-rem(10); // 10px a rem
+            margin-left: px-to-rem(10); // 10px a rem
+            padding-left: px-to-rem(20); // 20px a rem
+            padding-right: px-to-rem(20); // 20px a rem
+            border: px-to-rem(1) solid $third-background-color; // 1px a rem
+            border-bottom-left-radius: px-to-rem(10); // 10px a rem
+            border-bottom-right-radius: px-to-rem(10); // 10px a rem
 
             .avatar {
                 cursor: pointer;
@@ -97,20 +108,38 @@ body {
 
             .content__profile {
                 display: flex;
-                gap: 15px;
+                gap: px-to-rem(15); // 15px a rem
                 align-items: center;
                 justify-content: center;
+
+                .avatar__icon {
+                    height: px-to-rem(35); // 35px a rem
+                    width: px-to-rem(40); // 40px a rem
+                    border-radius: px-to-rem(8); // 8px a rem
+                    background-color: $secondary-background-color;
+
+                    svg {
+                        font-size: px-to-rem(19); // 19px a rem
+                    }
+
+                    overflow: hidden;
+                }
             }
 
             .option-icon {
-                font-size: 1.2rem;
                 color: $primary-color;
                 font-weight: 500;
-                padding: 10px;
+                padding: px-to-rem(8); // 10px a rem
+                height: 100%
+
+                svg {
+                    position: relative;
+                    font-size: px-to-rem(19) !important; // 19px a rem
+                }
 
                 &:hover {
-                    border-radius: 6px;
-                    background-color: $primary-background-color;
+                    border-radius: px-to-rem(6); // 6px a rem
+                    background-color: $secondary-background-color;
                     cursor: pointer;
                 }
             }
@@ -119,36 +148,117 @@ body {
         .main {
             @include custom-scrollbar();
             background-color: $primary-background-color;
-            border-bottom-left-radius: 10px;
-            border-bottom-right-radius: 10px;
-            padding: 20px 20px 20px 20px;
+            border-bottom-left-radius: px-to-rem(10); // 10px a rem
+            border-bottom-right-radius: px-to-rem(10); // 10px a rem
+            padding: px-to-rem(20) px-to-rem(20) px-to-rem(20) px-to-rem(20); // 20px a rem
             overflow-x: hidden;
             max-height: auto;
-            font-size: 1rem;
-            margin-left: 10px;
+            font-size: 1rem; // Tamaño base de fuente
+            margin-left: px-to-rem(10); // 10px a rem
+            margin-bottom: px-to-rem(10); // 10px a rem
+            border-bottom: px-to-rem(0.5) solid $third-background-color; // 0.5px a rem
+            border-left: px-to-rem(0.5) solid $third-background-color; // 0.5px a rem
+            border-right: px-to-rem(0.5) solid $third-background-color; // 0.5px a rem
             margin-bottom: 10px;
-            border-bottom: .5px solid $third-background-color;
-            border-left: .5px solid $third-background-color;
-            border-right: .5px solid $third-background-color;
         }
     }
 
     .main__header__content {
         background-color: $primary-background-color;
-        border-top-left-radius: 10px;
-        border-top-right-radius: 10px;
-        padding: 10px;
+        border-top-left-radius: px-to-rem(10); // 10px a rem
+        border-top-right-radius: px-to-rem(10); // 10px a rem
+        padding: px-to-rem(10); // 10px a rem
         display: flex;
         justify-content: start;
-        margin-top: 5px;
-        margin-left: 10px;
+        margin-top: px-to-rem(5); // 5px a rem
+        margin-left: px-to-rem(10); // 10px a rem
         color: $primary-color-text;
-        font-size: 1rem;
-        border-bottom: 1px solid $third-background-color;
-        margin-top: 10px;
+        font-size: px-to-rem(19); // 19px a rem
+        border-bottom: px-to-rem(1) solid $third-background-color; // 1px a rem
+        margin-top: px-to-rem(10); // 10px a rem
         font-weight: 600;
-        border-top: .5px solid $third-background-color;
-        border-left: .5px solid $third-background-color;
-        border-right: .5px solid $third-background-color;
+        border-top: px-to-rem(0.5) solid $third-background-color; // 0.5px a rem
+        border-left: px-to-rem(0.5) solid $third-background-color; // 0.5px a rem
+        border-right: px-to-rem(0.5) solid $third-background-color; // 0.5px a rem
+    }
+
+}
+
+.layout__wrapper {
+    @include respond-to('medium') {
+        width: 100vw;
+
+    }
+
+    .sidebar {
+        @include respond-to('medium') {
+            display: none;
+        }
+
+    }
+
+    .content {
+        @include respond-to('medium') {
+            width: 100vw;
+            padding: 0px;
+
+        }
+
+        .header {
+            @include respond-to('medium') {
+                display: none;
+            }
+        }
+
+        .header__responsive {
+            @include respond-to('medium') {
+                display: flex;
+                background-color: $secondary-alternative-color;
+                width: 100%;
+                justify-content: space-between;
+                padding: px-to-rem(10); // 10px a rem
+                font-size: px-to-rem(20);
+
+                .wrapper__logo {
+                    margin-left: px-to-rem(10); // 10px a rem
+                    height: 100%;
+                    width: px-to-rem(30); // 30px a rem
+                    display: flex;
+                    align-items: center;
+
+                    img {
+                        width: 100%;
+                    }
+                }
+
+                .content__profile {
+                    display: flex;
+                    gap: px-to-rem(15); // 15px a rem
+                    margin-right: px-to-rem(15); // 15px a rem
+                    align-items: center;
+                    color: $primary-background-color;
+                }
+
+                .option-icon {
+                    .btn__logout {
+                        background-color: transparent;
+                        border: none;
+                        color: $primary-background-color;
+                    }
+                }
+            }
+        }
+
+        .main__header__content {
+            @include respond-to('medium') {
+                margin-right: px-to-rem(10); // 10px a rem
+            }
+        }
+
+        .main {
+            @include respond-to('medium') {
+                margin-right: px-to-rem(10); // 10px a rem
+            }
+        }
     }
 }

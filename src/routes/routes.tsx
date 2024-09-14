@@ -1,129 +1,33 @@
-import { LazyExoticComponent, lazy } from "react";
+import { lazy } from "react";
 import { RouteI } from "../interfaces/routesIterface";
 
-/**
- * Componente dinámico que carga el componente de autenticación.
- * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente Auth.
- */
-const Auth: LazyExoticComponent<() => JSX.Element> = lazy(
-    () => import(/*webpackChunkName: "Auth"  */ "../pages/Auth/Auth")
-);
+// Lazy-loaded components with static imports
+const Auth = lazy(() => import("../pages/Auth/Auth"));
+const Layout = lazy(() => import("../pages/Layout/LayoutBase"));
+const ListUsers = lazy(() => import("../pages/modules/Kumpels-Pharma/ListUsers"));
+const DetailsPatient = lazy(() => import("../pages/modules/Kumpels-Pharma/DetailsPatient"));
+const Medicines = lazy(() => import("../pages/modules/Kumpels-Pharma/Medications"));
+const Paraclinical = lazy(() => import("../pages/modules/Kumpels-Pharma/Paraclinical"));
+const Alerts = lazy(() => import("../pages/modules/Kumpels-Pharma/Alerts"));
+const Password = lazy(() => import("../pages/Auth/ResetPassword"));
+const SignIn = lazy(() => import("../pages/Auth/SignIn"));
+const ForgotPassword = lazy(() => import("../pages/Auth/ForgotPassword"));
+const History = lazy(() => import("../pages/modules/Kumpels-Pharma/History"));
+const Intervention = lazy(() => import("../pages/modules/Kumpels-Pharma/Interventios"));
 
-/**
- * Componente dinámico que carga el layout base.
- * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente LayoutBase.
- */
-const Layout: LazyExoticComponent<() => JSX.Element> = lazy(
-    () => import(/*webpackChunkName: "HomePage"  */ "../pages/Layout/LayoutBase")
-);
+// Lazy-loaded components on time
+const ListUsersOnTime = lazy(() => import("../pages/modules/Kumpels-OnTime/ListUsers"));
+const DetailsPatientOnTime = lazy(() => import("../pages/modules/Kumpels-OnTime/DetailsPatient"));
+const DispensationOnTime = lazy(() => import("../pages/modules/Kumpels-OnTime/Dispensation"));
+const DeliveryOnTime = lazy(() => import("../pages/modules/Kumpels-OnTime/Delivery"));
+const ReturnsOnTime = lazy(() => import("../pages/modules/Kumpels-OnTime/Returns"));
+const StatisticsOnTime = lazy(() => import("../pages/modules/Kumpels-OnTime/Statistics"));
+const GeneralStatusOnTime = lazy(() => import("../pages/modules/Kumpels-OnTime/GeneralStatus"));
+const ReadQrCode = lazy(() => import("../pages/modules/Kumpels-OnTime/ReadQrCode"));
+const RegisterQr = lazy(() => import("../pages/modules/Kumpels-OnTime/RegisterQr"));
 
-/**
- * Componente dinámico que carga la lista de usuarios.
- * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente ListUsers.
- */
-const ListUsers: LazyExoticComponent<() => JSX.Element> = lazy(
-    () => import(/* webpackChunkName: "ListUsers" */ "../pages/modules/ListUsers")
-);
-
-/**
- * Componente dinámico que carga los detalles del paciente.
- * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente DetailsPatient.
- */
-const DetailsPatient: LazyExoticComponent<() => JSX.Element> = lazy(
-    () => import(/* webpackChunkName: "DetailsPatient" */ "../pages/modules/DetailsPatient")
-);
-
-/**
- * Componente dinámico que carga los medicamentos.
- * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente Medicines.
- */
-const Medicines: LazyExoticComponent<() => JSX.Element> = lazy(
-    () => import(/* webpackChunkName: "Medicines" */ "../pages/modules/Medications")
-);
-
-/**
- * Componente dinámico que carga los paraclínicos.
- * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente Paraclinical.
- */
-const Paraclinical: LazyExoticComponent<() => JSX.Element> = lazy(
-    () => import(/* webpackChunkName: "Paraclinical" */ "../pages/modules/Paraclinical")
-);
-
-/**
- * Componente dinámico que carga las alertas.
- * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente Alerts.
- */
-const Alerts: LazyExoticComponent<() => JSX.Element> = lazy(
-    () => import(/* webpackChunkName: "Alerts" */ "../pages/modules/Alerts")
-);
-
-/**
- * Componente dinámico que carga la configuración.
- * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente Settings.
- */
-const Settings: LazyExoticComponent<() => JSX.Element> = lazy(
-    () => import(/* webpackChunkName: "Settings" */ "../pages/modules/Settings")
-);
-
-/**
- * Componente dinámico que carga la pantalla de reseteo de contraseña.
- * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente ResetPassword.
- */
-const Password: LazyExoticComponent<() => JSX.Element> = lazy(
-    () => import(/* webpackChunkName: "ResetPassword" */ "../pages/Auth/ResetPassword")
-);
-
-/**
- * Componente dinámico que carga la pantalla de inicio de sesión.
- * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente SignIn.
- */
-const SignIn: LazyExoticComponent<() => JSX.Element> = lazy(
-    () => import(/* webpackChunkName: "SignIn" */ "../pages/Auth/SignIn")
-);
-
-/**
- * Componente dinámico que carga la pantalla de recuperación de contraseña.
- * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente ForgotPassword.
- */
-const ForgotPassword: LazyExoticComponent<() => JSX.Element> = lazy(
-    () => import(/* webpackChunkName: "ForgotPassword" */ "../pages/Auth/ForgotPassword")
-);
-
-/**
- * Componente dinámico que carga el historial.
- * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente History.
- */
-const History: LazyExoticComponent<() => JSX.Element> = lazy(
-    () => import(/* webpackChunkName: "History" */ "../pages/modules/History")
-);
-
-/**
- * Componente dinámico que carga las intervenciones.
- * @type {LazyExoticComponent<() => JSX.Element>} LazyExoticComponent que carga el componente Intervention.
- */
-const Intervention: LazyExoticComponent<() => JSX.Element> = lazy(
-    () => import(/* webpackChunkName: "Intervention" */ "../pages/modules/Interventios")
-);
-
-
-
-/**
- * Interfaz que define una ruta en la aplicación.
- * @interface RouteI
- * @property {string} path - La ruta especifica en la que se trabaja.
- * @property {string} name - El nombre de la ruta.
- * @property {string} [icon] - El ícono de la ruta manejado con font-awesome.
- * @property {RouteI[]} [children] - Los hijos de la ruta, si existen.
- * @property {LazyExoticComponent<JSXComponent> | JSXComponent} Component - El componente de la ruta.
- * @property {boolean} isOption - Indica si la ruta es una opción -> Se maneja con el fin de mostrarlo en el sidebar o no.
- */
-
-
-/**
- * Array que contiene todas las rutas de la aplicación.
- * @type {RouteI[]}
- */
-export const routes: RouteI[] = [
+// General routes
+export const generalRoutes: RouteI[] = [
     {
         path: "/",
         name: "Home",
@@ -136,7 +40,7 @@ export const routes: RouteI[] = [
                 name: "Pacientes",
                 icon: "fa-solid fa-bed-pulse",
                 Component: ListUsers,
-                isOption: true
+                isOption: true,
             },
             {
                 path: "details-patient",
@@ -149,42 +53,35 @@ export const routes: RouteI[] = [
                         path: "medicines",
                         name: "Medicamentos",
                         Component: Medicines,
-                        isOption: false
+                        isOption: false,
                     },
                     {
                         path: "paraclinical",
                         name: "Paraclínicos",
                         Component: Paraclinical,
-                        isOption: false
+                        isOption: false,
                     },
                     {
                         path: "alerts",
                         name: "Alertas",
                         Component: Alerts,
-                        isOption: false
+                        isOption: false,
                     },
                     {
                         path: "interventions",
                         name: "Intervenciones",
                         Component: Intervention,
-                        isOption: false
+                        isOption: false,
                     },
                     {
                         path: "history",
                         name: "Historial",
                         Component: History,
-                        isOption: false
-                    }
-                ]
+                        isOption: false,
+                    },
+                ],
             },
-            {
-                path: "profile",
-                name: "Configuración",
-                icon: "fa-solid fa-gear",
-                Component: Settings,
-                isOption: true,
-            }
-        ]
+        ],
     },
     {
         path: "/auth",
@@ -197,20 +94,99 @@ export const routes: RouteI[] = [
                 path: "sign-in",
                 name: "SignIn",
                 Component: SignIn,
-                isOption: false
+                isOption: false,
             },
             {
                 path: "forgot-password",
                 name: "ForgotPassword",
                 Component: ForgotPassword,
-                isOption: false
+                isOption: false,
             },
-        ]
+        ],
     },
     {
         path: '/reset-password/:token',
         name: 'ResetPassword',
         isOption: false,
         Component: Password,
-    }
+    },
 ];
+
+// On-time routes
+export const onTimeRoutes: RouteI[] = [
+    {
+        path: "/ontime",
+        name: "OnTime",
+        icon: "",
+        isOption: false,
+        Component: Layout,
+        children: [
+            {
+                path: "list-users",
+                name: "Pacientes On Time",
+                icon: "fa-solid fa-bed-pulse",
+                Component: ListUsersOnTime,
+                isOption: true,
+            },
+            {
+                path: "details-patient",
+                name: "Detalles del paciente",
+                icon: "",
+                Component: DetailsPatientOnTime,
+                isOption: false,
+                children: [
+                    {
+                        path: "dispensation",
+                        name: "Dispensación",
+                        Component: DispensationOnTime,
+                        isOption: false,
+                    },
+                    {
+                        path: "returns",
+                        name: "Devoluciones",
+                        Component: ReturnsOnTime,
+                        isOption: false,
+                    },
+                    {
+                        path: "delivery",
+                        name: "Delivery",
+                        Component: DeliveryOnTime,
+                        isOption: false,
+                    },
+                ],
+            },
+            {
+                path: "general-status",
+                name: "Estado general",
+                icon: "fa-solid fa-pager",
+                Component: GeneralStatusOnTime,
+                isOption: true,
+            },
+            {
+                path: "statistics",
+                name: "Estadísticas",
+                icon: "fa-solid fa-chart-column",
+                Component: StatisticsOnTime,
+                isOption: true,
+            },
+        ],
+    },
+    {
+        path: "/ontime/read-qr",
+        name: "lectura de qr",
+        icon: "fa-solid fa-chart-column",
+        Component: ReadQrCode,
+        isOption: false,
+    },
+    {
+        path: "/ontime/register-qr",
+        name: "registro de qr",
+        icon: "fa-solid fa-chart-column",
+        Component: RegisterQr,
+        requireQrAccess: true,
+        isOption: false,
+    },
+];
+
+// Combine all routes
+export const allRoutes: RouteI[] = [...generalRoutes, ...onTimeRoutes];

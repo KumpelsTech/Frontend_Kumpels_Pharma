@@ -1,9 +1,10 @@
 import { useContext } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { routes } from './routes.tsx';
-import AuthContext from '../hooks/auth/authContextProvider.tsx';
-import PrivateRoute from './privateRoute.tsx';
-import { RouteI } from '../interfaces/routesIterface.ts';
+import { allRoutes } from './Routes';
+import AuthContext from '../hooks/auth/AuthContextProvider';
+import PrivateRoute from './PrivateRoute';
+import { RouteI } from '../interfaces/routesIterface';
+import { AccessProvider } from '../hooks/AccesProvider';
 
 /**
  * Renderiza todas las rutas definidas en el array definido en routes.tsx.
@@ -13,7 +14,7 @@ import { RouteI } from '../interfaces/routesIterface.ts';
 const renderRoutes = (routes: RouteI[]): JSX.Element[] => {
   const { authState } = useContext(AuthContext);
 
-  return routes.map(({ path, Component, children }) => (
+  return routes.map(({ path, Component, children, requireQrAccess }) => (
     <Route
       key={path}
       path={path}
@@ -27,7 +28,7 @@ const renderRoutes = (routes: RouteI[]): JSX.Element[] => {
           )
         ) : (
           // Rutas privadas que requieren autenticación
-          <PrivateRoute>
+          <PrivateRoute requireQrAccess={requireQrAccess}>
             <Component />
           </PrivateRoute>
         )
@@ -50,11 +51,14 @@ const Navigation = (): JSX.Element => {
   const { authState } = useContext(AuthContext);
 
   return (
-    <Routes>
-      <Route path="/auth" element={<Navigate to={authState.isLoggedIn ? '/' : '/auth/sign-in'} />} /> {/* Ruta generica de auth */}
-      {renderRoutes(routes)} {/* Renderiza todas las rutas definidas en 'routes' y aplicadas a la logica de renderRoutes */}
-      <Route path="/*" element={<Navigate to={authState.isLoggedIn ? '/' : '/auth/sign-in'} />} /> {/* Ruta generica de /* */}
-    </Routes>
+    <AccessProvider>
+      <Routes>
+        <Route path="/auth" element={<Navigate to={authState.isLoggedIn ? '/' : '/auth/sign-in'} />} /> {/* Ruta generica de auth */}
+        {renderRoutes(allRoutes)} {/* Renderiza todas las rutas definidas en 'routes' y aplicadas a la logica de renderRoutes */}
+        <Route path="/*" element={<Navigate to={authState.isLoggedIn ? '/' : '/auth/sign-in'} />} /> {/* Ruta generica de /* */}
+      </Routes>
+    </AccessProvider>
+
   );
 };
 

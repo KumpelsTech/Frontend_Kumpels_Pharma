@@ -1,3 +1,6 @@
+@import '../utils/mixins.scss';
+@import '../utils/functions.scss';
+
 .controls {
     display: flex;
     align-items: center;
@@ -6,131 +9,131 @@
 }
 
 .controls__img {
-    min-width: 40px;
     overflow: hidden;
-    max-width: 220px;
     filter: brightness(1.5);
+    padding: 10px;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
 
     img {
+        min-width: 100%;
         width: 100%;
+        max-width: px-to-rem(180);
     }
 }
 
-
 .options__end {
     position: absolute;
-    bottom: 10px;
+    bottom: px-to-rem(10); // 10px a rem
+    min-width: 97%;
+    text-align: center;
+
 }
 
 .division {
     position: absolute;
-    bottom: 60px;
+    bottom: px-to-rem(60); // 60px a rem
     z-index: 100;
-    width: 92%;
-    translate: 4%;
-
-    height: 1px;
+    width: 100%;
+    translate: px-to-rem(4); // 4px a rem
+    height: px-to-rem(1); // 1px a rem
     border: none;
     background-color: $primary-background-color;
+
 }
 
 .options__list {
     list-style: none;
-    margin-top: 20px;
+    margin-top: px-to-rem(20); // 20px a rem
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 25px;
-    transition: all 0.3s ease;
-    width: 250px;
+    gap: px-to-rem(25); // 25px a rem
+    transition: max-width 0.3s ease; // Cambia la transición solo a max-width para evitar afectar el texto
     align-items: space-between;
     justify-content: center;
+    max-width: 100%;
 }
 
 .list__option {
     font-weight: 600;
-    margin-left: 15px;
-    margin-right: 15px;
-    padding: 15px;
+    padding: px-to-rem(15); // 15px a rem
     cursor: pointer;
     color: $primary-background-color;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    transition: all 0.3s ease;
-    font-size: 100%;
     text-overflow: ellipsis;
-    border-radius: 10px;
+    border-radius: px-to-rem(10); // 10px a rem
+    transition: background-color 0.3s ease, color 0.3s ease; // Evita transiciones innecesarias
+    margin-left: px-to-rem(10);
+
 
     &:hover {
         background-color: $primary-background-color;
-        border-radius: 10px;
+        border-radius: px-to-rem(10); // 10px a rem
         color: $primary-color-text;
     }
 
     &.active {
         background-color: $primary-background-color;
-        border-radius: 10px;
+        border-radius: px-to-rem(10); // 10px a rem
         color: $primary-color-text;
 
         &::before {
+            height: 10px;
+            width: 1px;
+            background-color: $primary-background-color;
             content: '';
             position: fixed;
-            left: 0px;
-            width: 3px;
-            height: 40px;
-            background-color: $primary-background-color;
-            border-radius: 10px;
+            left: px-to-rem(0); // 0px a rem
+            width: px-to-rem(3); // 3px a rem
+            height: px-to-rem(40); // 40px a rem
+
+            border-radius: px-to-rem(10); // 10px a rem
         }
     }
+
 }
+
 
 .btn-side {
     position: relative;
     border: none;
 }
 
-
 .list__option__reduce {
     font-weight: 600;
-    margin-left: 0px;
-    width: 40px;
-    margin-left: 3px;
-    padding: 15px;
+    padding: px-to-rem(15); // 15px a rem
     cursor: pointer;
     color: $primary-background-color;
     display: flex;
-    text-align: start;
     transition: all 0.3s ease;
-    font-size: 100%;
     text-overflow: ellipsis;
     overflow: hidden;
-    border-radius: 10px;
-    svg{
-        position: relative;
-        left: -4px;
-        padding-right: 20px;
+    border-radius: px-to-rem(10); // 10px a rem
+
+    svg {
+        padding-right: px-to-rem(20); // 20px a rem
+        margin: 0 auto;
     }
 
     &:hover {
         background-color: $primary-background-color;
-        border-radius: 10px;
+        border-radius: px-to-rem(10); // 10px a rem
         color: $primary-color-text;
+        border-radius: 10px;
     }
 
     &.active {
         background-color: $primary-background-color;
-        border-radius: 10px;
+        border-radius: px-to-rem(10); // 10px a rem
         color: $primary-color-text;
+        background-color: $primary-background-color;
+        border-radius: 10px;
 
-        &::before {
-            content: '';
-            position: fixed;
-            left: 0px;
-            width: 3px;
-            height: 40px;
-            background-color: transparent;
-            border-radius: 10px;
-        }
+
     }
 }

@@ -1,0 +1,175 @@
+@import '../../components/pharma/formAlerts.scss';
+@import '../../components/on_time/StatusComponents.scss';
+@import '../../utils/mixins.scss';
+
+.list-users-container {
+    .table-container {
+        .card {
+            .options_container {
+                display: flex;
+                justify-content: space-between;
+                width: 100%;
+                padding: px-to-rem(10);
+                background: $primary-background-color;
+
+                @include respond-to('medium') {
+                    flex-direction: column;
+                }
+
+
+                .filters_container {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+
+                    .btn__filter {
+                        background-color: transparent;
+                        border: none;
+                        font-size: px-to-rem(20);
+                        color: $secondary-alternative-color;
+                    }
+
+                    span {
+                        margin-right: px-to-rem(8);
+                        font-size: px-to-rem(20);
+                        color: $secondary-alternative-color;
+                    }
+
+                    @include respond-to('medium') {
+                        margin-bottom: 20px;
+                        margin-left: 15px;
+                    }
+
+                    @include respond-to('large') {
+
+                        width: 100%;
+                    }
+
+                }
+
+                .steps_container {
+                    font-size: px-to-rem(14.4);
+                    display: flex;
+                    padding: px-to-rem(15);
+                    gap: px-to-rem(25);
+                    justify-content: space-around;
+                    flex-wrap: wrap;
+
+                    @include respond-to('large') {
+
+                        width: 100%;
+                    }
+
+                    &__child {
+                        display: flex;
+                        flex-direction: column;
+                        gap: px-to-rem(10);
+                        text-align: center;
+                        justify-content: center;
+                    }
+
+                    div:nth-child(1) {
+                        div {
+                            border-radius: px-to-rem(20);
+                            width: px-to-rem(50);
+                            height: px-to-rem(25);
+                            border: px-to-rem(2) solid $primary-color-text;
+                        }
+                    }
+
+                    div:nth-child(2) {
+                        div {
+                            border-radius: px-to-rem(20);
+                            width: px-to-rem(50);
+                            height: px-to-rem(25);
+                            background-color: $warm-color;
+                        }
+                    }
+
+                    div:nth-child(3) {
+                        div {
+                            border-radius: px-to-rem(20);
+                            width: px-to-rem(50);
+                            height: px-to-rem(25);
+                            border: px-to-rem(2) dashed $warm-color;
+                        }
+                    }
+
+                    div:nth-child(4) {
+                        div {
+                            border-radius: px-to-rem(20);
+                            width: px-to-rem(50);
+                            height: px-to-rem(25);
+                            background-color: $sucess-color;
+                            align-self: center;
+                        }
+                    }
+
+                    div:nth-child(5) {
+                        div {
+                            border-radius: px-to-rem(20);
+                            width: px-to-rem(50);
+                            height: px-to-rem(25);
+                            background-color: $error-color;
+                        }
+                    }
+                }
+            }
+
+            .wrapper__table {
+                margin-top: px-to-rem(5);
+                overflow: hidden;
+
+                .alert-indicator {
+                    border-radius: 50%;
+                    width: px-to-rem(30);
+                    height: px-to-rem(30);
+                    padding: 10px;
+                    font-weight: 600;
+                    color: $secondary-color-text;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    margin: 0 auto;
+
+                    &.alert-high {
+                        background: $error-color;
+                    }
+
+                    &.alert-default {
+                        background: $primary-color-text;
+                    }
+                }
+
+                .p-datatable {
+                    font-size: px-to-rem(14);
+                    border: 1px solid $secondary-background-color;
+
+                    .p-datatable-tbody>tr>td {
+                        padding: px-to-rem(10);
+                    }
+
+                }
+
+                .p-paginator {
+                    display: flex;
+                    justify-content: center;
+                    margin-top: px-to-rem(20);
+
+                    .p-paginator-pages {
+                        .p-paginator-page {
+                            font-size: px-to-rem(14);
+                            padding: px-to-rem(8);
+                            border-radius: px-to-rem(4);
+                        }
+
+                        .p-paginator-page.p-highlight {
+                            background: $alternative-color;
+                            color: $primary-background-color;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

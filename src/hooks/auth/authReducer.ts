@@ -1,5 +1,5 @@
 import { Reducer } from "react";
-import { AuthAction, AuthActionEnum } from "./authActions";
+import { AuthAction, AuthActionEnum } from "./AuthActions";
 
 /**
  * Interfaz que representa el estado de autenticación.
@@ -12,9 +12,9 @@ export interface AuthState {
   /** ID del usuario. */
   id?: string;
   /** Rol del usuario. */
-  role?: string;
+  role?: string[];
   /** Permisos del usuario. */
-  permissions?: string;
+  permissions?: string[];
   /** Nombre del usuario. */
   name?: string;
 }
@@ -28,9 +28,9 @@ export interface UserData {
   /** ID del usuario. */
   id?: string;
   /** Rol del usuario. */
-  role?: string;
+  role?: string[];
   /** Permisos del usuario. */
-  permissions?: string;
+  permissions?: string[];
   /** Nombre del usuario. */
   name?: string;
 }
