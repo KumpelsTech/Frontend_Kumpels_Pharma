@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useContext, useState } from 'react';
 import { RouteI } from '../../../interfaces/routesIterface';
-import { generalRoutes, onTimeRoutes } from '../../../routes/Routes';
+import { generalRoutes, onTimeRoutes } from '../../../routes/routes';
 import { useFetch } from '../../../hooks/useFetch';
 import AuthContext from '../../../hooks/auth/authContextProvider';
 import FormRegister from '../../../components/on_time/FormRegister';
