@@ -16,7 +16,7 @@ import './config/fontawesome-free-6.5.2-web/js/fontawesome.js'
 function App(): JSX.Element {
   return (
     <Suspense fallback={<span>Loading...</span>}>
-      <BrowserRouter>
+      <BrowserRouter basename="/">
         <AuthContextProvider>
           <UserProvider>
             <Navigation />
