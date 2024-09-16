@@ -1,8 +1,8 @@
 import { useContext } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { allRoutes } from './Routes';
+import { allRoutes } from './routes';
 import AuthContext from '../hooks/auth/AuthContextProvider';
-import PrivateRoute from './PrivateRoute';
+import PrivateRoute from './privateRoute';
 import { RouteI } from '../interfaces/routesIterface';
 import { AccessProvider } from '../hooks/AccesProvider';
 
