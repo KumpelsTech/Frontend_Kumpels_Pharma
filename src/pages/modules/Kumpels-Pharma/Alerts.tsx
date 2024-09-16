@@ -3,7 +3,7 @@ import AccordionInformation from './AccordionInformationAlerts';
 import { useFetch } from "../../../hooks/UseFetch";
 import { CodeBody } from '../../../interfaces/pharma/componentsInterface';
 import { AlertData, AlertDataGenerate, DataAlerts } from '../../../interfaces/pharma/alertsInterface';
-import { useUserContext } from '../../../hooks/ContextProviderDetailsPatient';
+import { useUserContext } from '../../../hooks/contextProviderDetailsPatient';
 import FormAlertsModal from './FormAlertsModal';
 
 /**

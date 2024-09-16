@@ -3,8 +3,8 @@ import QrReader from '../../../components/on_time/QrReader';
 import { useContext, useState } from 'react';
 import { RouteI } from '../../../interfaces/routesIterface';
 import { generalRoutes, onTimeRoutes } from '../../../routes/Routes';
-import { useFetch } from '../../../hooks/UseFetch';
-import AuthContext from '../../../hooks/auth/AuthContextProvider';
+import { useFetch } from '../../../hooks/useFetch';
+import AuthContext from '../../../hooks/auth/authContextProvider';
 const ReadQrCode = () => {
 
 	const location = useLocation();

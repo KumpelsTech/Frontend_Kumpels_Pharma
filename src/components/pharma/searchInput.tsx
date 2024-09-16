@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { AutoComplete } from 'primereact/autocomplete';
 import { Dropdown } from 'primereact/dropdown';
 import { CritSearch, DataPatientSearch } from '../../interfaces/patientsInterface';
-import { useFetch } from '../../hooks/UseFetch';
-import { useUserContext } from '../../hooks/ContextProviderDetailsPatient';
+import { useFetch } from '../../hooks/useFetch';
+import { useUserContext } from '../../hooks/contextProviderDetailsPatient';
 import { useNavigate } from 'react-router-dom';
-import useDebounce from '../../hooks/Debounce';
+import useDebounce from '../../hooks/debounce';
 
 /**
  * Componente de entrada de búsqueda con autocompletado y filtro por criterios.

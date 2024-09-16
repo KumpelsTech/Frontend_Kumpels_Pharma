@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
-import AuthContext from '../../../hooks/auth/AuthContextProvider';
-import { useFetch } from '../../../hooks/UseFetch';
+import AuthContext from '../../../hooks/auth/authContextProvider';
+import { useFetch } from '../../../hooks/useFetch';
 import { assignPharmacist, verifyAssign } from '../../../interfaces/pharma/usersInterface';
 import { Skeleton } from 'primereact/skeleton';
 import { AssignPatientsProps } from '../../../interfaces/patientsInterface';

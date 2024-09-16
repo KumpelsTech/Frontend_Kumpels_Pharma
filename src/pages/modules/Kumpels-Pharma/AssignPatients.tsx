@@ -3,7 +3,7 @@ import { MultiSelect } from 'primereact/multiselect';
 import '../../../config/localeconfig';
 import { assignPharmacist, SearchResponse } from '../../../interfaces/pharma/usersInterface';
 import { CodeBody } from '../../../interfaces/pharma/componentsInterface';
-import { useFetch } from '../../../hooks/UseFetch';
+import { useFetch } from '../../../hooks/useFetch';
 import { AssignPatientsProps } from '../../../interfaces/patientsInterface';
 import { locale } from 'primereact/api';
 

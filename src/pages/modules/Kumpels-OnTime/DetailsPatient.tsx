@@ -2,10 +2,10 @@ import React, { useState, useEffect, useContext, useMemo } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { CodeBody } from '../../../interfaces/pharma/componentsInterface';
 import { DetailsPatientI, tabLabelsOnTime, tabPathsOntime } from '../../../interfaces/patientsInterface';
-import { useFetch } from '../../../hooks/UseFetch';
+import { useFetch } from '../../../hooks/useFetch';
 import Skeleton from '@mui/material/Skeleton';
-import { useUserContext } from '../../../hooks/ContextProviderDetailsPatient';
-import AuthContext from '../../../hooks/auth/AuthContextProvider';
+import { useUserContext } from '../../../hooks/contextProviderDetailsPatient';
+import AuthContext from '../../../hooks/auth/authContextProvider';
 import NavigateOnTime from '../../../components/NaviateOnTime';
 
 /**

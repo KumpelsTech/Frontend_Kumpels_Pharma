@@ -1,5 +1,5 @@
 import { Reducer } from "react";
-import { AuthAction, AuthActionEnum } from "./AuthActions";
+import { AuthAction, AuthActionEnum } from "./authActions";
 
 /**
  * Interfaz que representa el estado de autenticación.

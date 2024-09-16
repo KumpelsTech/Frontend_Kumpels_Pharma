@@ -11,7 +11,7 @@ import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import { validatePassword } from '../../validators/validators';
 import { userPassword } from '../../interfaces/pharma/usersInterface';
-import { useFetch } from '../../hooks/UseFetch';
+import { useFetch } from '../../hooks/useFetch';
 
 /**
 * Componente para restablecer la contraseña de un usuario utilizando un token.

@@ -4,10 +4,10 @@ import AccordionOptions from '../../../components/pharma/AccordionOptions';
 import Navigate from '../../../components/Navigate';
 import { CodeBody } from '../../../interfaces/pharma/componentsInterface';
 import { DetailsPatientI, tabLabels, tabPaths } from '../../../interfaces/patientsInterface';
-import { useFetch } from '../../../hooks/UseFetch';
+import { useFetch } from '../../../hooks/useFetch';
 import Skeleton from '@mui/material/Skeleton';
-import { useUserContext } from '../../../hooks/ContextProviderDetailsPatient';
-import AuthContext from '../../../hooks/auth/AuthContextProvider';
+import { useUserContext } from '../../../hooks/contextProviderDetailsPatient';
+import AuthContext from '../../../hooks/auth/authContextProvider';
 import { AssignPatients } from './AssignPatients';
 import { AutoAssignPatients } from './AutoAssignPatient';
 

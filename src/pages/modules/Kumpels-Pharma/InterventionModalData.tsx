@@ -1,6 +1,6 @@
 import { Dialog } from 'primereact/dialog';
 import React, { useEffect, useState } from 'react';
-import { useFetch } from '../../../hooks/UseFetch';
+import { useFetch } from '../../../hooks/useFetch';
 import { dataModalIntervention } from '../../../interfaces/pharma/alertsInterface';
 
 

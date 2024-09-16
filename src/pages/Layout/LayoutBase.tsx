@@ -2,12 +2,12 @@ import { useContext, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
 import { Outlet } from 'react-router-dom';
-import { generalRoutes, onTimeRoutes } from '../../routes/Routes';
+import { generalRoutes, onTimeRoutes } from '../../routes/routes';
 import { Avatar } from 'primereact/avatar';
 import SearchInput from '../../components/pharma/searchInput';
-import AuthContext from '../../hooks/auth/AuthContextProvider';
+import AuthContext from '../../hooks/auth/authContextProvider';
 import { RouteI } from '../../interfaces/routesIterface';
-import { useFetch } from '../../hooks/UseFetch';
+import { useFetch } from '../../hooks/useFetch';
 import { useAccess } from '../../hooks/AccesProvider';
 
 /**

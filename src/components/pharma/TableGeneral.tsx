@@ -7,7 +7,7 @@ import { Dropdown } from 'primereact/dropdown';
 import { Skeleton } from 'primereact/skeleton';
 import { TableGeneralProps } from '../../interfaces/pharma/componentsInterface';
 import { Dialog } from 'primereact/dialog';
-import useDebounce from '../../hooks/Debounce';
+import useDebounce from '../../hooks/debounce';
 
 
 /**

@@ -1,6 +1,6 @@
 import { useContext } from 'react';
 import { Navigate } from 'react-router-dom';
-import AuthContext from '../hooks/auth/AuthContextProvider';
+import AuthContext from '../hooks/auth/authContextProvider';
 import AccessContext  from "../hooks/AccesProvider";
 
 interface PrivateRouteProps {

@@ -5,18 +5,18 @@ import { Button } from 'primereact/button';
 import { Dropdown } from 'primereact/dropdown';
 import { InputTextarea } from 'primereact/inputtextarea';
 import InterventionModal from './FormInterventionModal';
-import AuthContext from '../../../hooks/auth/AuthContextProvider';
+import AuthContext from '../../../hooks/auth/authContextProvider';
 import { AutoComplete } from 'primereact/autocomplete';
-import { useFetch } from '../../../hooks/UseFetch';
+import { useFetch } from '../../../hooks/useFetch';
 import { critSearch, DataPatientEnc, listPageFilter } from '../../../interfaces/pharma/componentsInterface';
 import { MedicationsUniquePrescription } from '../../../interfaces/pharma/medicationInterface';
 import { AlertDataSave, AlertOptionsResponse } from '../../../interfaces/pharma/alertsInterface';
 import { locale } from 'primereact/api';
-import useDebounce from '../../../hooks/Debounce';
+import useDebounce from '../../../hooks/debounce';
 import DOMPurify from 'dompurify';
 import { MultiSelect } from 'primereact/multiselect';
 import { Toast } from 'primereact/toast';
-import { useUserContext } from '../../../hooks/ContextProviderDetailsPatient';
+import { useUserContext } from '../../../hooks/contextProviderDetailsPatient';
 
 interface PropsComponent {
     visible: boolean;

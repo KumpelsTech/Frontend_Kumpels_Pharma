@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { SidebarProps } from '../interfaces/pharma/componentsInterface';
-import AuthContext from '../hooks/auth/AuthContextProvider';
-import { useFetch } from '../hooks/UseFetch';
+import AuthContext from '../hooks/auth/authContextProvider';
+import { useFetch } from '../hooks/useFetch';
 import { RouteI } from '../interfaces/routesIterface';
 
 /**

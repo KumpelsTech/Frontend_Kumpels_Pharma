@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useFetch } from '../../../hooks/UseFetch';
+import { useFetch } from '../../../hooks/useFetch';
 import { Filter, listPageFilter } from '../../../interfaces/pharma/componentsInterface';
 import { DataAllMedications, DataMedications, MedicationsUniquePrescription } from '../../../interfaces/pharma/medicationInterface';
-import { useUserContext } from '../../../hooks/ContextProviderDetailsPatient';
+import { useUserContext } from '../../../hooks/contextProviderDetailsPatient';
 import TableGeneral from '../../../components/pharma/TableGeneral';
 import CustomFilter from '../../../components/pharma/CustomFilter';
 

@@ -1,7 +1,7 @@
 import React, { createContext, useReducer, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AuthActionEnum } from "./AuthActions";
-import authReducer, { AuthState, defaultAuthState, UserData } from "./AuthReducer";
+import { AuthActionEnum } from "./authActions";
+import authReducer, { AuthState, defaultAuthState, UserData } from "./authReducer";
 import { jwtDecode } from "jwt-decode";
 
 /**
