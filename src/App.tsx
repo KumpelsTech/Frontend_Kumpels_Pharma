@@ -1,5 +1,5 @@
 import { BrowserRouter } from 'react-router-dom';
-import Navigation from './routes/Navigation.js';
+import Navigation from './routes/navigation.js';
 import { Suspense } from 'react';
 import './styles/scss/main.scss'
 import { AuthContextProvider } from './hooks/auth/AuthContextProvider.js';
