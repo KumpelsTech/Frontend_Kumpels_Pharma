@@ -2,8 +2,8 @@ import { BrowserRouter } from 'react-router-dom';
 import Navigation from './routes/navigation.js';
 import { Suspense } from 'react';
 import './styles/scss/main.scss'
-import { AuthContextProvider } from './hooks/auth/AuthContextProvider.js';
-import { UserProvider } from './hooks/ContextProviderDetailsPatient.js';
+import { AuthContextProvider } from './hooks/auth/authContextProvider.js';
+import { UserProvider } from './hooks/contextProviderDetailsPatient.js';
 import './config/fontawesome-free-6.5.2-web/js/solid.js'
 import './config/fontawesome-free-6.5.2-web/js/regular.js'
 import './config/fontawesome-free-6.5.2-web/js/fontawesome.js'
