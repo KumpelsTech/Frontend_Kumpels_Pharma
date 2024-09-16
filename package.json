@@ -23,6 +23,7 @@
     "dompurify": "^3.1.5",
     "framer-motion": "^11.2.4",
     "jwt-decode": "^4.0.0",
+    "kumpels-front-end": "file:",
     "primereact": "^10.6.6",
     "qr-scanner": "^1.4.2",
     "qrcode.react": "^3.1.0",
