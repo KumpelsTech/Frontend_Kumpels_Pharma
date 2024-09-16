@@ -10,7 +10,7 @@ import Alert from '@mui/material/Alert';
 import CircularProgress from '@mui/material/CircularProgress';
 import AuthContext from '../../hooks/auth/authContextProvider';
 import { validateEmail, validatePassword } from '../../validators/validators';
-import { useFetch } from "../../hooks/UseFetch";
+import { useFetch } from "../../hooks/useFetch";
 import { UserData } from '../../hooks/auth/AuthReducer';
 import { userLogin } from '../../interfaces/pharma/usersInterface';
 import { useNavigate } from 'react-router-dom';

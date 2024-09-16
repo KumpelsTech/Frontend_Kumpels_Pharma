@@ -5,7 +5,7 @@ import FormControl from '@mui/material/FormControl';
 import Alert from '@mui/material/Alert';
 import CircularProgress from '@mui/material/CircularProgress';
 import { validateEmail } from '../../validators/validators';
-import { useFetch } from "../../hooks/UseFetch";
+import { useFetch } from "../../hooks/useFetch";
 import { useNavigate } from 'react-router-dom';
 
 /**

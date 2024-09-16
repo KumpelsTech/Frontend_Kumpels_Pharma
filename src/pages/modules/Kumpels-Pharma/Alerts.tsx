@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import AccordionInformation from './AccordionInformationAlerts';
-import { useFetch } from "../../../hooks/UseFetch";
+import { useFetch } from "../../../hooks/useFetch";
 import { CodeBody } from '../../../interfaces/pharma/componentsInterface';
 import { AlertData, AlertDataGenerate, DataAlerts } from '../../../interfaces/pharma/alertsInterface';
 import { useUserContext } from '../../../hooks/contextProviderDetailsPatient';

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import CustomTable from "../../../components/pharma/CustomTable";
-import { useFetch } from "../../../hooks/UseFetch";
+import { useFetch } from "../../../hooks/useFetch";
 import { CodeBody } from "../../../interfaces/pharma/componentsInterface";
 import { DataParaclinical, FirstTable, SecondTable, ThirdTable } from "../../../interfaces/pharma/paraclinicalInterface";
 import { useUserContext } from "../../../hooks/ContextProviderDetailsPatient";

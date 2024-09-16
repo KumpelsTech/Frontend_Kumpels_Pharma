@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useFetch } from "../../../hooks/UseFetch";
+import { useFetch } from "../../../hooks/useFetch";
 import { CodeBody } from '../../../interfaces/pharma/componentsInterface';
 import { dataInterventions } from '../../../interfaces/pharma/alertsInterface';
 import { useUserContext } from '../../../hooks/contextProviderDetailsPatient';
