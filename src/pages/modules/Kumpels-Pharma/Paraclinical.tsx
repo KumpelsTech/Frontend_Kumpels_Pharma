@@ -3,7 +3,7 @@ import CustomTable from "../../../components/pharma/CustomTable";
 import { useFetch } from "../../../hooks/useFetch";
 import { CodeBody } from "../../../interfaces/pharma/componentsInterface";
 import { DataParaclinical, FirstTable, SecondTable, ThirdTable } from "../../../interfaces/pharma/paraclinicalInterface";
-import { useUserContext } from "../../../hooks/ContextProviderDetailsPatient";
+import { useUserContext } from "../../../hooks/contextProviderDetailsPatient";
 
 /**
  * Componente Paraclinical que contiene los datos especificos de paraclínicos del paciente

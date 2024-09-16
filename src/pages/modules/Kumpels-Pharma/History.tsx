@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { dataInterventions } from "../../../interfaces/pharma/alertsInterface";
 import { CodeBody } from "../../../interfaces/pharma/componentsInterface";
 import { useFetch } from "../../../hooks/useFetch";
-import { useUserContext } from "../../../hooks/ContextProviderDetailsPatient";
+import { useUserContext } from "../../../hooks/contextProviderDetailsPatient";
 
 const History = () => {
 
