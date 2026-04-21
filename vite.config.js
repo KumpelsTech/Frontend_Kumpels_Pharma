@@ -16,8 +16,8 @@ export default defineConfig({
         cors: true, // Habilita CORS en el servidor de desarrollo de Vite
         proxy: {
             '/api': {
-                target: 'https://api.kumpels.com.co', // Tu backend
-                // target: 'http://localhost:3000.com', // Tu backend
+                // target: 'https://api.kumpels.com.co', // Tu backend
+                target: 'http://localhost:3000', // Tu backend
                 changeOrigin: true,
                 secure: true, // Si estás usando HTTPS
                 rewrite: (path) => path.replace(/^\/api/, '')

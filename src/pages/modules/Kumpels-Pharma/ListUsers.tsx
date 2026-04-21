@@ -16,6 +16,7 @@ import { AutoAssignPatients } from './AutoAssignPatient';
 import { useUserContext } from '../../../hooks/contextProviderDetailsPatient';
 import FormAlertsModal from './FormAlertsModal';
 import CustomFilter from '../../../components/pharma/CustomFilter';
+import * as XLSX from 'xlsx';
 
 
 /**
@@ -153,6 +154,7 @@ const ListUsers = (): JSX.Element => {
     setIsVisible(false);
   };
 
+
   // Función para aplicar los filtros seleccionados
   const handleApplyFilters = (filtersGet: any[]) => {
     const transformedFilters = filtersGet.map((filter) => {
@@ -225,6 +227,120 @@ const ListUsers = (): JSX.Element => {
     }
   };
 
+// Función para enviar los datos procesados al servidor
+// 1. Cambiamos la lógica para que acepte cualquier estructura de datos (any)
+const sendClinicalData = async (clinicalData: any[]) => {
+    // 1. Sacamos el nombre del usuario para el log
+    const userName = (authState as any).user?.name || (authState as any).username || 'Usuario QF';
+
+    // 2. Apuntamos a la ruta correcta en tu API (alerts/ingest-excel)
+    // Usamos 'as any' para que TypeScript no moleste con las interfaces
+    const resp = await (fetchData as any)('alerts/ingest-excel', 'POST', undefined, {
+      data: clinicalData,
+      uploadDate: new Date().toISOString(),
+      user: userName 
+    });
+
+    if (resp) {
+      alert("¡Sincronización Exitosa!\n\nLos datos han sido recibidos por el servidor y están siendo procesados.");
+      // Esto refresca la tabla para ver si hay nuevas alertas
+      setPage(0); 
+    } else {
+      // Si llega aquí es porque el servidor respondió algo distinto a 200/201
+      alert("Error al guardar: Verifica la consola del servidor.");
+    }
+  };
+
+const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      const arrayBuffer = e.target?.result;
+      const workbook = XLSX.read(arrayBuffer, { type: 'buffer' });
+
+      // 1. Verificación de hojas
+      const requiredSheets = ["Pacientes", "Paraclínicos", "Prescripción"];
+      const missingSheets = requiredSheets.filter(sh => !workbook.SheetNames.includes(sh));
+      
+      if (missingSheets.length > 0) {
+        alert(`No se encontraron las pestañas: ${missingSheets.join(", ")}.\n\nPor favor, verifica que el archivo sea el correcto.`);
+        return;
+      }
+
+      // 2. Convertir a JSON con valor por defecto para detectar vacíos
+      const rawPacientes: any[] = XLSX.utils.sheet_to_json(workbook.Sheets["Pacientes"], { defval: "" });
+      const rawParaclinicos: any[] = XLSX.utils.sheet_to_json(workbook.Sheets["Paraclínicos"], { defval: "" });
+      const rawPrescripciones: any[] = XLSX.utils.sheet_to_json(workbook.Sheets["Prescripción"], { defval: "" });
+      const idsValidos = new Set(rawPacientes.map(p => p.identification?.toString().trim()));
+
+      let listaErrores: string[] = [];
+
+      // 3. Validación y Cruce de datos
+      const clinicalData = rawPacientes.map((paciente, index) => {
+        const rowNum = index + 2;
+        const id = paciente.identification?.toString().trim();
+
+        // Validar ID del paciente
+        if (!id) {
+          listaErrores.push(`- Fila ${rowNum} (Pacientes): Falta la identificación.`);
+        }
+
+        // Validar Paraclínicos
+        const misParaclinicos = rawParaclinicos.filter(p => p.id_patient?.toString().trim() === id);
+        if (id && misParaclinicos.length === 0) {
+          listaErrores.push(`- Paciente ${id}: No tiene ningún registro en la hoja de Paraclínicos.`);
+        } else {
+          misParaclinicos.forEach(p => {
+            if (!p.current_weight || p.current_weight === "") listaErrores.push(`- Paciente ${id}: Falta el PESO.`);
+            if (!p.creatinine || p.creatinine === "") listaErrores.push(`- Paciente ${id}: Falta la CREATININA.`);
+          });
+        }
+
+        // Validar Prescripciones
+        const misPrescripciones = rawPrescripciones.filter(pr => pr.id_patient?.toString().trim() === id);
+        misPrescripciones.forEach(pr => {
+          if (!pr.dose || pr.dose === "") {
+            listaErrores.push(`- Paciente ${id}: Medicina (${pr.kumpels_code || 'S/C'}) no tiene dosis.`);
+          }
+        });
+
+        return { ...paciente, laboratorios: misParaclinicos, prescripciones: misPrescripciones };
+      });
+
+        rawPrescripciones.forEach((pr, index) => {
+        const idPres = pr.id_patient?.toString().trim();
+        if (idPres && !idsValidos.has(idPres)) {
+          listaErrores.push(`- Hoja Prescripción (Fila ${index + 2}): El ID ${idPres} no existe en la lista de Pacientes.`);
+        }
+      });
+      // --- MOSTRAR RESULTADOS AL USUARIO ---
+      
+  // ... dentro de handleFileUpload ...
+      if (listaErrores.length > 0) {
+        const mostrarErrores = listaErrores.slice(0, 10).join("\n");
+        const extra = listaErrores.length > 10 ? `\n... y ${listaErrores.length - 10} errores más.` : "";
+        alert(`SE ENCONTRARON ERRORES:\n\n${mostrarErrores}${extra}\n\nCorrige el Excel y vuelve a intentarlo.`);
+      } else {
+        // CAMBIO AQUÍ: En lugar de solo el alert, disparamos la carga
+        const confirmar = window.confirm(`✅ EXCEL VALIDADO:\n- ${clinicalData.length} Pacientes listos.\n\n¿Deseas cargar esta información al sistema ahora mismo?`);
+        
+        if (confirmar) {
+          sendClinicalData(clinicalData);
+        }
+      }
+
+    } catch (error) {
+      alert("ERROR CRÍTICO:\nHubo un fallo técnico al intentar leer el archivo. Asegúrate de que no esté protegido con contraseña o dañado.");
+    }
+  };
+
+  reader.readAsArrayBuffer(file);
+  event.target.value = "";
+};
+
   // Renderizado del componente
   return (
     <div className='list-users-container'>
@@ -234,8 +350,49 @@ const ListUsers = (): JSX.Element => {
           <div className='wrapper__table'>
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <span style={{ margin: '10px', fontSize: '1rem' }}>Lista de pacientes</span>
+              {/* CONTENEDOR DEL BOTÓN DE SUBIDA */}
+              <div style={{ display: 'inline-block' }}>
+                <input
+                  type="file"
+                  id="excel-upload"
+                  accept=".xlsx, .xls"
+                  style={{ display: 'none' }}
+                  onChange={handleFileUpload}
+                />
+                <label
+                  htmlFor="excel-upload"
+                  style={{
+                    backgroundColor: '#1D6F42', // Verde oficial Excel más profundo
+                    color: 'white',
+                    padding: '10px 18px',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    fontSize: '0.85rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    fontWeight: '600',
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                    transition: 'all 0.2s ease',
+                    border: '1px solid #165633'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = '#165633';
+                    e.currentTarget.style.transform = 'translateY(-1px)';
+                    e.currentTarget.style.boxShadow = '0 4px 8px rgba(0,0,0,0.15)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = '#1D6F42';
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
+                  }}
+                >
+                  <i className="fa-solid fa-file-excel" style={{ marginRight: '10px', fontSize: '1.1rem' }}></i>
+                  Cargar Datos
+                </label>
+              </div>
               <CustomFilter columns={columnsFilter} onApplyFilters={handleApplyFilters} onExportData={exportToCsvData} />
             </div>
+
             <DataTable value={data} removableSort tableStyle={{ minWidth: '40rem', border: '1px solid #f5f5f5', fontSize: '.8rem' }} size='normal'>
               <Column field="status" header="Estado" body={(rowData: tableListPatient) => (
                 loading ? renderSkeleton() : (

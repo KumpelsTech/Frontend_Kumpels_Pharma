@@ -91,62 +91,203 @@ export const Medications = (): JSX.Element => {
      * @param {number} pageSize - El tamaño de página de la tabla.
      * @param {string} episodeId - El ID del episodio actual.
      */
-    const fetchTableData = async (fetchFunc: Function, endpoint: string, setData: Function, page: number, pageSize: number, episodeId: string) => {
+    const fetchTableData = async (
+        fetchFunc: Function,
+        endpoint: string,
+        setData: Function,
+        page: number,
+        pageSize: number,
+        episodeId: string
+    ) => {
+
+        if (!episodeId || episodeId.length !== 36) {
+            console.warn(
+                `[Kumpels-DEBUG] UUID no válido o ausente: "${episodeId}"`
+            );
+            return;
+        }
+
         try {
+            console.log(
+                `[Kumpels-DEBUG] Iniciando fetch a: ${endpoint} para UUID: ${episodeId}`
+            );
 
-            let response;
-
-            if (!filters.length) {
-                // Llamado sin filtros
-                response = await fetchFunc(endpoint, 'POST', undefined, {
+            const response = await fetchFunc(
+                endpoint,
+                'POST',
+                undefined,
+                {
                     page: page + 1,
                     pageSize,
-                    uuid: episodeId || ''
+                    filters: filters.length ? filters : undefined,
+                    uuid: episodeId
+                }
+            );
+
+            console.log(
+                `[Kumpels-DEBUG] Respuesta cruda del servidor:`,
+                response
+            );
+
+            if (!response) return;
+
+            const isPrescriptionEndpoint =
+                endpoint.includes('get-all-prescription');
+
+            let rows: any[] = [];
+            let totalRecords = 0;
+
+            // =====================================================
+            // TABLA PRESCRIPCIONES
+            // =====================================================
+            if (isPrescriptionEndpoint) {
+
+                console.log(
+                    `[Kumpels-DEBUG] Procesando ${response.prescriptionsWithMedication?.length || 0
+                    } prescripciones`
+                );
+
+                rows = (
+                    response.prescriptionsWithMedication || []
+                ).map((pres: any) => {
+
+                    console.log(
+                        '[Kumpels-DEBUG] PRES FRONT:',
+                        pres
+                    );
+
+                    const rawName =
+                        pres?.medication?.name_format;
+
+                    const nombreMedicamento =
+                        rawName &&
+                            String(rawName).trim() !== '' &&
+                            String(rawName).toLowerCase() !== 'null'
+                            ? rawName
+                            : pres?.prescription
+                                ?.unidentified_medication ||
+                            'Sin identificación';
+
+                    const potencyValue =
+                        pres?.medication?.potency &&
+                            String(
+                                pres.medication.potency
+                            ).trim() !== ''
+                            ? pres.medication.potency
+                            : pres?.prescription?.dose ||
+                            'N/D';
+
+                    return {
+                        code_pres:
+                            pres?.prescription?.code_pres || '',
+
+                        id:
+                            pres?.prescription?.row_number ||
+                            Math.random(),
+
+                        name: nombreMedicamento,
+
+                        code:
+                            pres?.prescription
+                                ?.code_medication ||
+                            pres?.prescription
+                                ?.unidentified_medication ||
+                            'N/A',
+
+                        potency: potencyValue,
+
+                        amount:
+                            pres?.prescription?.quantity ||
+                            0,
+
+                        dose:
+                            pres?.prescription?.dose ||
+                            '',
+
+                        frecuency:
+                            pres?.prescription
+                                ?.frecuency || '',
+
+                        route:
+                            pres?.prescription?.route ||
+                            '',
+
+                        date:
+                            pres?.prescription
+                                ?.date_start || '',
+
+                        status:
+                            pres?.prescription?.status ||
+                            false,
+
+                        max_query:
+                            pres?.prescription
+                                ?.max_query || 0
+                    };
                 });
-            } else {
-                // Llamado con filtros
-                response = await fetchFunc(endpoint, 'POST', undefined, {
-                    page: page + 1,
-                    pageSize,
-                    filters,
-                    uuid: episodeId || ''
-                });
+
+                setAllPres?.(
+                    response.all_prescription || 0
+                );
+
+                setAllPresActive?.(
+                    response.all_active || 0
+                );
+
+                setUnidentCount?.(
+                    parseInt(
+                        response.unident_count || '0'
+                    )
+                );
+
+                totalRecords =
+                    response.all_prescription || 0;
+
             }
-            // Según el llamado o se renderiza a las prescripciones o a los medicamentos unicos
-            if (response) {
-                const rows = endpoint.includes('get-all-prescription')
-                    ? response.prescriptionsWithMedication.map((pres: DataMedications) => ({
-                        code_pres: pres.prescription.code_pres,
-                        id: pres.prescription.row_number,
-                        name: pres.medication[0]?.medication_description || 'Sin identificación',
-                        code: pres.medication[0]?.code || pres.prescription.unidentified_medication,
-                        potency: pres.medication[0]?.concatenated_strength || 'Sin identificación',
-                        amount: pres.prescription.quantity,
-                        dose: pres.prescription.dose || '',
-                        frecuency: pres.prescription.frecuency || '',
-                        route: pres.prescription.route || '',
-                        date: pres.prescription.date_start || '',
-                        status: pres.prescription.status || false,
-                        formDescription: pres.medication[0]?.form_description || '',
-                        max_query: pres.prescription.max_query
-                    }), setAllPres(response.all_prescription), setAllPresActive(response.all_active), setUnidentCount(parseInt(response.unident_count)))
-                    : response.map((data: MedicationsUniquePrescription) => ({
-                        code: data.medication_code,
-                        nameMedication: data.name_format,
+            // =====================================================
+            // TABLA MEDICAMENTOS ÚNICOS
+            // =====================================================
+            else {
+
+                rows = (response || []).map(
+                    (data: any) => ({
+                        code:
+                            data.medication_code,
+
+                        nameMedication:
+                            data.name_format,
+
                         date: data.date,
-                        alert: data.total_alerts
-                    }));
 
+                        alert:
+                            data.total_alerts
+                    })
+                );
 
-                const totalRecords = endpoint.includes('get-all-prescription') ? parseInt(response.prescriptionsWithMedication[0].prescription.max_query) : response[0]?.total_records;
-
-                setData({ page, pageSize, rows, totalRecords });
+                totalRecords =
+                    response[0]?.total_records || 0;
             }
+
+            console.log(
+                `[Kumpels-DEBUG] Datos finales enviados a la tabla:`,
+                rows
+            );
+
+            setData({
+                page,
+                pageSize,
+                rows,
+                totalRecords
+            });
+
         } catch (error) {
-            console.error(`Error fetching data from ${endpoint}:`, error);
+
+            console.error(
+                `[Kumpels-DEBUG] Error crítico en fetchTableData:`,
+                error
+            );
         }
     };
-
     useEffect(() => {
         fetchTableData(medicamentosFetch, 'patients/medications/get-all-medications-prescription', setUniqueMedicationsTable, uniqueMedicationsTable.page, uniqueMedicationsTable.pageSize, episodeId || '');
     }, []);
