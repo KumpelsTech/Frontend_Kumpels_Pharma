@@ -30,8 +30,12 @@ const Alerts = (): JSX.Element => {
 	 * Este efecto realiza una solicitud al endpoint para obtener los datos de alertas y actualiza los estados locales.
 	 */
 	useEffect(() => {
-		const fetchAlertData = async () => {
-			const resp = await fetchData('patients/alerts/get-alerts', 'POST', undefined, { 'uuid': userId || '' });
+const fetchAlertData = async () => {
+    // Si sigue dando 400, prueba cambiar 'uuid' por 'patient_id'
+// En Alerts.tsx, dentro del fetchAlertData
+const resp = await fetchData('patients/alerts/get-alerts', 'POST', undefined, { 
+    uuid: userId // Asegúrate de que userId no sea undefined aquí
+} as any);
 			if (resp && resp.knownIssue.length > 0) {
 				const dataAlert: AlertData[] = resp.knownIssue.map(dat => ({
 					alertCode: dat.uuid,

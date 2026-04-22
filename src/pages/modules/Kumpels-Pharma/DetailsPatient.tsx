@@ -242,7 +242,7 @@ const DetailsPatient = (): JSX.Element => {
                         loading ? <Skeleton width="100%" height={30} /> :
                             <div className='column-container'>
                                 {userData?.diagnosis && userData.diagnosis
-                                    .filter(item => item.rank_report === 'principal')
+                                    .filter(item => item.rank_report === 'PRIMARY')
                                     .map((item, index) => (
                                         <div key={index} className='contain-diagnostic'>
                                             <div className='content-diagnostic'>
@@ -266,7 +266,7 @@ const DetailsPatient = (): JSX.Element => {
                         loading ? <Skeleton width="100%" height={30} /> :
                             <div className='column-container'>
                                 {userData?.diagnosis && userData.diagnosis
-                                    .filter(item => item.rank_report === 'secondary')
+                                    .filter(item => item.rank_report === 'SECONDARY')
                                     .map((item, index) => (
                                         <div key={index} className='contain-diagnostic'>
                                             <div className='content-diagnostic'>
