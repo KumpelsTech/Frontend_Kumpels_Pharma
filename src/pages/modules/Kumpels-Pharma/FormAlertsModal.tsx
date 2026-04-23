@@ -151,16 +151,29 @@ const FormAlertsModal: React.FC<PropsComponent> = ({ visible, onClose, episode_i
     }, [visible, episode_id, episode_id, userId]); // Escuchamos todos los cambios
 
     const onSubmit: SubmitHandler<IFormInputs> = async (data) => {
+        const formattedAgents = Array.isArray(data.alertRiskAgent)
+            ? data.alertRiskAgent.map((a: any) => (typeof a === 'object' ? a.value : a))
+            : [];
+
+        // 🚀 FORMATEO MANUAL A MM/DD/YYYY
+        const now = new Date();
+        const mm = String(now.getMonth() + 1).padStart(2, '0'); // Los meses empiezan en 0
+        const dd = String(now.getDate()).padStart(2, '0');
+        const yyyy = now.getFullYear();
+        const dateFormatted = `${mm}/${dd}/${yyyy}`;
+
         const dataStruct: AlertDataSave = {
             patient_id: selectedPatientCode || episode_id || userId || '',
             id_report: authState.id || '',
-            date_report: today.toLocaleDateString(),
+            date_report: dateFormatted, // <--- Enviando MM/DD/YYYY
             adver: DOMPurify.sanitize(data.alertWarning),
-            agents: data.alertRiskAgent,
+            agents: formattedAgents,
             type_alert: data.alertType,
             level_alert: data.alertRiskLevel,
             status_alert: data.alertState
         };
+
+        console.log("📤 ENVIANDO CON FORMATO CORRECTO:", dateFormatted);
 
         try {
             const response = await saveAlert('patients/alerts/save-generate-alert', 'POST', undefined, dataStruct);
@@ -280,24 +293,64 @@ const FormAlertsModal: React.FC<PropsComponent> = ({ visible, onClose, episode_i
                         <div className='row__content'>
                             <div className="p-field">
                                 <label className='title' htmlFor="alertType">Tipo de alerta</label>
-                                <Dropdown id="alertType" value={control._formValues.alertType} options={alertTypeOptions}
-                                    onChange={(e) => setValue('alertType', e.value)} placeholder="Seleccione tipo" />
+                                <Controller
+                                    name="alertType"
+                                    control={control}
+                                    rules={{ required: "El tipo es obligatorio" }}
+                                    render={({ field }) => (
+                                        <Dropdown
+                                            id="alertType"
+                                            value={field.value}
+                                            options={alertTypeOptions}
+                                            onChange={(e) => field.onChange(e.value)}
+                                            placeholder="Seleccione tipo"
+                                            className={errors.alertType ? 'p-invalid' : ''}
+                                        />
+                                    )}
+                                />
                                 {errors.alertType && <small className="p-error">{errors.alertType.message}</small>}
                             </div>
+
+
                             <div className="p-field">
                                 <label className='title' htmlFor="alertRiskLevel">Nivel de riesgo</label>
-                                <Dropdown id="alertRiskLevel" value={control._formValues.alertRiskLevel} options={alertRiskLevelOptions}
-                                    onChange={(e) => setValue('alertRiskLevel', e.value)} placeholder="Seleccione nivel" />
+                                <Controller
+                                    name="alertRiskLevel"
+                                    control={control}
+                                    rules={{ required: "El nivel es obligatorio" }}
+                                    render={({ field }) => (
+                                        <Dropdown
+                                            id="alertRiskLevel"
+                                            value={field.value}
+                                            options={alertRiskLevelOptions}
+                                            onChange={(e) => field.onChange(e.value)}
+                                            placeholder="Seleccione nivel"
+                                            className={errors.alertRiskLevel ? 'p-invalid' : ''}
+                                        />
+                                    )}
+                                />
                                 {errors.alertRiskLevel && <small className="p-error">{errors.alertRiskLevel.message}</small>}
                             </div>
                         </div>
 
-                        <div className='row__content'>
-                            <div className="p-field">
-                                <label className='title' htmlFor="alertState">Estado de la alerta</label>
-                                <Dropdown id="alertState" value={control._formValues.alertState} options={alertStateOptions}
-                                    onChange={(e) => setValue('alertState', e.value)} placeholder="Seleccione estado" />
-                            </div>
+                        <div className="p-field">
+                            <label className='title' htmlFor="alertState">Estado de la alerta</label>
+                            <Controller
+                                name="alertState"
+                                control={control}
+                                rules={{ required: "El estado es obligatorio" }}
+                                render={({ field }) => (
+                                    <Dropdown
+                                        id="alertState"
+                                        value={field.value}
+                                        options={alertStateOptions}
+                                        onChange={(e) => field.onChange(e.value)}
+                                        placeholder="Seleccione estado"
+                                        className={errors.alertState ? 'p-invalid' : ''}
+                                    />
+                                )}
+                            />
+                            {errors.alertState && <small className="p-error">{errors.alertState.message}</small>}
                         </div>
 
                         <div className="p-field content-buttons">
