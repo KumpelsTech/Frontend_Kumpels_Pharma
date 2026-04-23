@@ -355,6 +355,7 @@ const FormAlertsModal: React.FC<PropsComponent> = ({ visible, onClose, episode_i
 
                         <div className="p-field content-buttons">
                             <Button type="button" label="Cancelar" className="btn-cancel" onClick={onClose} />
+                            {/* Si no hay episode_id, mostramos el botón para abrir el creador de intervenciones */}
                             {!episode_id && <Button type="button" label="Crear intervención" className="btn-open" onClick={() => setInterventionModalVisible(true)} />}
                             <Button type="submit" label="Crear" className="btn-create" loading={SaveAlertOptions} disabled={dis} />
                         </div>

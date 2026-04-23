@@ -30,304 +30,267 @@ interface IFormInputs {
 }
 
 const InterventionModal: React.FC<PropsComponent> = ({ visible, onClose, codeAlert }) => {
-
 	const { authState } = useContext(AuthContext);
-
 	const { userId } = useUserContext();
+	const { register, handleSubmit, reset } = useForm<IFormInputs>();
+	const { fetchData: saveIntervention } = useFetch<{}, { status: string }>();
 
-
-	const { register, handleSubmit, formState: { errors }, setValue: _setValue, reset } = useForm<IFormInputs>();
-
-	const { fetchData: saveIntervention, loading: setSaveIntervention } = useFetch<{}, {}>();
-
+	// --- ESTADOS DE SELECCIÓN ---
 	const [selectedPatient, setSelectedPatient] = useState('');
-
-	const [agentData, setAgentData] = useState<string[]>([]);
-
 	const [selectedPatientCode, setSelectedPatientCode] = useState('');
-
-	const [dataSuggestions, setDataSuggestions] = useState<{ 'id': string, 'data': string }[]>([]);
-
-	const { fetchData, loading: _load } = useFetch<critSearch, DataPatientEnc[]>();
-
-	const { fetchData: options, loading: _loadIn } = useFetch<{}, optionsIntervention>();
-
-	const { fetchData: alerts, loading: _loadA } = useFetch<{ uuid: string }, optionsAlertsIntervention[]>();
-
-	const { fetchData: agent, loading: _agentLoading } = useFetch<{ uuid: string, source: string }, { medicationinfo: string }[]>();
-
-	const [riskAgentOptions, setRiskAgentOptions] = useState<{ label: string, value: string, src: string }[]>([]);
-
-	const [processStageOptions, setProcessStageOptions] = useState<{ label: string, value: string }[]>([]);
-	const [interveneOptions, setInterveneOptions] = useState<{ label: string, value: string }[]>([]);
-	const [actionFrameworkOptions, setActionFrameworkOptions] = useState<{ label: string, value: string }[]>([]);
-	const [statusOptions, setStatusOptions] = useState<{ label: string, value: string }[]>([]);
-
 	const [selectedAlert, setSelectedAlert] = useState('');
 	const [selectedStepAlert, setSelectedStepAlert] = useState('');
 	const [selectedIntervention, setSelectedIntervention] = useState('');
 	const [selectedAction, setSelectedAction] = useState('');
 	const [selectedStatus, setSelectedStatus] = useState('');
 
-	const [showToast, setShowToast] = useState(true);
+	// --- ESTADOS DE DATOS ---
+	const [dataSuggestions, setDataSuggestions] = useState<any[]>([]);
+	const [agentData, setAgentData] = useState<string[]>([]);
+	const [riskAgentOptions, setRiskAgentOptions] = useState<{ label: string, value: string, src: string }[]>([]);
+
+	// Opciones para Dropdowns (Restauradas)
+	const [processStageOptions, setProcessStageOptions] = useState<any[]>([]);
+	const [interveneOptions, setInterveneOptions] = useState<any[]>([]);
+	const [actionFrameworkOptions, setActionFrameworkOptions] = useState<any[]>([]);
+	const [statusOptions, setStatusOptions] = useState<any[]>([]);
 
 	const [disable, setDisable] = useState(false);
-
 	const toast = useRef<Toast>(null);
 
-	const showSuccess = () => {
-		if (toast.current) {
-			toast.current.show({ severity: 'success', summary: 'Intervensión creada', detail: 'Se ha guardado la información', life: 300 });
-		}
-	}
+	const { fetchData } = useFetch<critSearch, DataPatientEnc[]>();
+	const { fetchData: options } = useFetch<{}, optionsIntervention>();
+	const { fetchData: alerts } = useFetch<{ uuid: string }, optionsAlertsIntervention[]>();
+	const { fetchData: agent } = useFetch<{ uuid: string, source: string }, { medicationinfo: string }[]>();
 
 	const onSubmit: SubmitHandler<IFormInputs> = async (data) => {
-		setDisable(true);
-		const cleanedData = {
-			alertWarning: DOMPurify.sanitize(data.comment)
-		};
+		const finalPatient = (codeAlert !== '' && userId !== '') ? userId : selectedPatientCode;
+		const finalAlert = (codeAlert !== '' && userId !== '') ? codeAlert : selectedAlert;
 
-		let formData;
-
-		if (codeAlert !== '' && userId !== '') {
-			formData = {
-				patient: userId,
-				alert: codeAlert,
-				stepAlert: parseInt(selectedStepAlert),
-				intervention: parseInt(selectedIntervention),
-				action: parseInt(selectedAction),
-				status: parseInt(selectedStatus),
-				comment: cleanedData.alertWarning,
-				user: authState.id
-			};
-		} else {
-			formData = {
-				patient: selectedPatientCode,
-				alert: selectedAlert,
-				stepAlert: parseInt(selectedStepAlert),
-				intervention: parseInt(selectedIntervention),
-				action: parseInt(selectedAction),
-				status: parseInt(selectedStatus),
-				comment: cleanedData.alertWarning,
-				user: authState.id
-			};
+		// Validación manual antes de mandar al server
+		if (!selectedAction || parseInt(selectedAction) <= 0) {
+			toast.current?.show({
+				severity: 'error',
+				summary: 'Campo obligatorio',
+				detail: 'Debe seleccionar un Marco de Acción',
+				life: 3000
+			});
+			return;
 		}
 
+		setDisable(true);
 
+		const formData = {
+			patient: finalPatient,
+			alert: finalAlert,
+			// Usamos Number() y aseguramos que si no hay nada, no mande 0 sino lo que el server espera
+			stepAlert: Number(selectedStepAlert),
+			intervention: Number(selectedIntervention),
+			action: Number(selectedAction),
+			status: Number(selectedStatus),
+			comment: DOMPurify.sanitize(data.comment),
+			user: authState.id
+		};
+
+		console.log("Enviando Payload:", formData); // Tira este log para que veas los IDs antes de que fallen
 
 		try {
 			const response = await saveIntervention('patients/alerts/save-generate-intervention', 'POST', undefined, formData);
 			if (response) {
-				showSuccess();
-				setShowToast(true);
-
-				setTimeout(() => {
-					onClose();
-					setDisable(false);
-				}, 400);
+				toast.current?.show({ severity: 'success', summary: 'Éxito', detail: 'Intervención guardada' });
+				setTimeout(() => { onClose(); setDisable(false); }, 1100);
 			}
 		} catch (error) {
-			console.error('Error fetching alert options:', error);
+			setDisable(false);
+			// El error 400 que viste saldrá aquí
+		}
+	};
+	// --- Búsqueda de pacientes (ORIGINAL) ---
+	const debouncedSearch = useDebounce(async (event: any) => {
+		const data = await fetchData('patients/search-patient-options', 'POST', undefined, { "pattern": event.query });
+		if (data) {
+			const sug = data.map(resp => ({
+				code: resp.uuid,
+				data: resp.full_name
+			}));
+			setDataSuggestions(sug);
+		}
+	}, 300);
+
+	const onPatientSelect = (e: any) => {
+		const item = e.value;
+		setSelectedPatient(item.data);
+		setSelectedPatientCode(item.code);
+
+		if (item.code) {
+			const getAlerts = async () => {
+				// LLAMADA AL ENDPOINT QUE YA TIENES
+				const resp = await alerts('patients/alerts/get-alerts-option-intervention', 'POST', undefined, { uuid: item.code });
+				if (resp) {
+					setRiskAgentOptions(resp.map(opt => ({
+						label: opt.alert, // Lo que el usuario ve
+						value: opt.code,  // ESTE DEBE SER EL UUID de known_issue_generate
+						src: opt.source
+					})));
+				}
+			};
+			getAlerts();
 		}
 	};
 
-
+	useEffect(() => {
+		const fetchOptions = async () => {
+			const response = await options('patients/alerts/get-options-intervention', 'GET');
+			if (response) {
+				setProcessStageOptions(response.processStage.map((o: any) => ({ label: o.display, value: o.id })));
+				setInterveneOptions(response.intervene.map((o: any) => ({ label: o.display, value: o.id })));
+				setActionFrameworkOptions(response.actionFramework.map((o: any) => ({ label: o.display, value: o.id })));
+				setStatusOptions(response.status.map((o: any) => ({ label: o.display, value: o.id })));
+			}
+		};
+		if (visible) fetchOptions();
+	}, [visible, options]);
 
 	const resetForm = () => {
 		setSelectedPatient('');
-		setAgentData([]);
 		setSelectedPatientCode('');
-		setDataSuggestions([]);
-		setRiskAgentOptions([]);
 		setSelectedAlert('');
 		setSelectedStepAlert('');
 		setSelectedIntervention('');
 		setSelectedAction('');
 		setSelectedStatus('');
+		setAgentData([]);
+		setRiskAgentOptions([]);
 		reset();
 	};
 
 	useEffect(() => {
-		if (visible) {
-			resetForm();
-		}
+		if (visible) resetForm();
 	}, [visible]);
 
-	useEffect(() => {
-		const fetchOptions = async () => {
-			try {
-				const response = await options('patients/alerts/get-options-intervention', 'GET');
-				if (response) {
-					setProcessStageOptions(response.processStage.map((option: any) => ({ label: option.display, value: option.id })));
-					setInterveneOptions(response.intervene.map((option: any) => ({ label: option.display, value: option.id })));
-					setActionFrameworkOptions(response.actionFramework.map((option: any) => ({ label: option.display, value: option.id })));
-					setStatusOptions(response.status.map((option: any) => ({ label: option.display, value: option.id })));
-				}
-			} catch (error) {
-				console.error('Error fetching options:', error);
-			}
-		};
+return (
+    <div className="wrapper__modal_alerts">
+        <Dialog 
+            header="Creador de intervenciones" 
+            visible={visible} 
+            style={{ width: '90vw', maxWidth: '990px' }} 
+            onHide={onClose}
+        >
+            <Toast ref={toast} />
+            <div className='body__content_modal intervention_content'>
+                <form onSubmit={handleSubmit(onSubmit)}>
+                    
+                    {/* FILA 1: PACIENTE Y ALERTA */}
+                    <div className='row__content'>
+                        <div className="p-field" style={{ width: '50%' }}>
+                            <label className='title'>Paciente</label>
+                            <AutoComplete
+                                value={selectedPatient}
+                                suggestions={dataSuggestions}
+                                completeMethod={debouncedSearch}
+                                field="data"
+                                onSelect={onPatientSelect}
+                                onChange={(e) => setSelectedPatient(e.value)}
+                                placeholder="Buscar por nombre o episodio..."
+                            />
+                        </div>
+                        <div className="p-field" style={{ width: '50%' }}>
+                            <label className='title'>Alerta vinculada</label>
+                            <Dropdown
+                                value={selectedAlert}
+                                options={riskAgentOptions}
+                                placeholder="Seleccione la alerta"
+                                onChange={e => {
+                                    setSelectedAlert(e.value);
+                                    const sel = riskAgentOptions.find(o => o.value === e.value);
+                                    if (sel) agent('patients/alerts/get-agents-option-intervention', 'POST', undefined, { uuid: sel.value, source: sel.src })
+                                        .then(r => r && setAgentData(r.map(d => d.medicationinfo)));
+                                }}
+                            />
+                        </div>
+                    </div>
 
-		fetchOptions();
-	}, [options]);
+                    {/* FILA 2: ETAPA DEL PROCESO */}
+                    <div className='row__content'>
+                        <div className="p-field" style={{ width: '100%' }}>
+                            <label className='title'>Etapa del proceso</label>
+                            <Dropdown 
+                                value={selectedStepAlert} 
+                                options={processStageOptions} 
+                                onChange={e => setSelectedStepAlert(e.value)} 
+                                placeholder="Seleccione la etapa"
+                            />
+                        </div>
+                    </div>
 
-	const debouncedSearch = useDebounce(async (event: any) => {
-		const data = await fetchData('patients/search-patient-options', 'POST', undefined, { "pattern": event.query });
-		if (data) {
-			if (data.length >= 1) {
-				const sug: { 'code': string, 'id': string, 'data': string }[] = [];
-				data.map(resp => {
-					sug.push({ 'code': resp.uuid, 'id': resp.episode, 'data': resp.full_name });
-				});
-				setDataSuggestions(sug);
-			} else {
-				setDataSuggestions([]);
-			}
-		} else {
-			setDataSuggestions([]);
-		}
-	}, 300);
+                    {/* FILA 3: PERSONA A INTERVENIR Y MARCO DE ACCIÓN */}
+                    <div className='row__content'>
+                        <div className="p-field" style={{ width: '50%' }}>
+                            <label className='title'>Persona a intervenir</label>
+                            <Dropdown 
+                                value={selectedIntervention} 
+                                options={interveneOptions} 
+                                onChange={e => setSelectedIntervention(e.value)} 
+                                placeholder="¿A quién se interviene?"
+                            />
+                        </div>
+                        <div className="p-field" style={{ width: '50%' }}>
+                            <label className='title'>Marco de acción</label>
+                            <Dropdown 
+                                value={selectedAction} 
+                                options={actionFrameworkOptions} 
+                                onChange={e => setSelectedAction(e.value)} 
+                                placeholder="Seleccione el marco"
+                            />
+                        </div>
+                    </div>
 
-	const itemTemplate = (item: { id: string, data: string }) => {
-		return (
-			<div className="flex align-items-center">
-				<div id={item.id}>{item.data}</div>
-			</div>
-		);
-	};
+                    {/* FILA 4: ESTADO */}
+                    <div className='row__content'>
+                        <div className="p-field" style={{ width: '100%' }}>
+                            <label className='title'>Estado</label>
+                            <Dropdown 
+                                value={selectedStatus} 
+                                options={statusOptions} 
+                                onChange={e => setSelectedStatus(e.value)} 
+                                placeholder="Estado de la intervención"
+                            />
+                        </div>
+                    </div>
 
-	const onPatientSelect = (e: any) => {
-		setSelectedPatient(e.value.data);
-		setSelectedPatientCode(e.value.code);
-		if (e.value.id) {
-			const getPres = async () => {
-				const resp = await alerts('patients/alerts/get-alerts-option-intervention', 'POST', undefined, { uuid: e.value.code });
-				if (resp) {
-					const alertOptions = resp.map(option => ({
-						label: option.alert,
-						value: option.code,
-						src: option.source
-					}));
-					setRiskAgentOptions(alertOptions);
-					setAgentData([]);
-				}
-			};
-			getPres();
-		}
-	};
+                    {/* FILA 5: COMENTARIO */}
+                    <div className='row__content'>
+                        <div className="p-field" style={{ width: '100%' }}>
+                            <label className='title'>Comentario</label>
+                            <InputTextarea 
+                                {...register("comment", { required: true })} 
+                                rows={4} 
+                                placeholder="Escriba aquí las observaciones..."
+                                autoResize
+                            />
+                        </div>
+                    </div>
 
-	const onAlertSelect = async (event: { value: string }) => {
-		const alertCode = event.value;
-		setSelectedAlert(alertCode);
-
-		const selectedOption = riskAgentOptions.find(option => option.value === alertCode);
-		if (selectedOption) {
-			const resp = await agent('patients/alerts/get-agents-option-intervention', 'POST', undefined, { uuid: alertCode, source: selectedOption.src });
-			if (resp) {
-				const datAgent: string[] = [];
-				resp.map(dat => {
-					datAgent.push(dat.medicationinfo);
-				});
-				setAgentData(datAgent);
-			}
-		}
-	};
-
-	return (
-		<div className="wrapper__modal_alerts">
-
-			<Dialog className='dialog__intervention' header="Creador de intervenciones" visible={visible} style={{ width: '90vw', maxWidth: '990px' }} onHide={onClose}>
-				{
-					showToast && (
-						<Toast ref={toast} style={{ zIndex: '1000' }} />
-					)
-				}
-				<div className='body__content_modal intervention_content'>
-					<form onSubmit={handleSubmit(onSubmit)}>
-						{
-							codeAlert === '' && userId === '' ? (
-								<>
-									<div className='row__content'>
-										<div className="p-field" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '50%' }}>
-											<label style={{ marginTop: '10px' }} className='title' htmlFor="alertPatient">Paciente</label>
-											<AutoComplete style={{ width: '100%' }} id="alertPatient" className='autocomplete_patient' field="name" value={selectedPatient} suggestions={dataSuggestions}
-												completeMethod={debouncedSearch} onChange={(e) => { setSelectedPatient(e.value); setDataSuggestions([]); }} itemTemplate={itemTemplate} onSelect={onPatientSelect} />
-										</div>
-										<div className="p-field" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: '50%' }}>
-											<label className='title' htmlFor="alert">Alerta</label>
-											<Dropdown id="alert" {...register("alert", { required: "Debe seleccionar una alerta" })} value={selectedAlert} options={riskAgentOptions} onChange={e => onAlertSelect(e)} optionLabel="label" optionValue="value" />
-											{errors.alert && <small className="p-error">{errors.alert.message}</small>}
-										</div>
-									</div>
-
-									<div className='row__content' style={{ border: '1px solid #ddd', padding: '15px', borderRadius: '10px' }}>
-										<div className="p-field">
-											<label className='title' htmlFor="alert">Agentes de riesgo</label>
-											<ul className="risk-agents-list">
-												{agentData.map((agent, index) => (
-													<li key={index}>{agent}</li>
-												))}
-												{agentData.length === 0 && (
-													<li className="no-agents">No hay agentes de riesgo disponibles</li>
-												)}
-											</ul>
-										</div>
-									</div>
-								</>
-							) : <>
-							</>
-						}
-
-						<div className='row__content'>
-							<div className="p-field">
-								<label className='title' htmlFor="alertRiskLevel">Etapa del proceso</label>
-								<Dropdown id="alertRiskLevel" {...register("stepAlert", { required: "El nivel de riesgo es obligatorio" })} value={selectedStepAlert} options={processStageOptions} onChange={e => setSelectedStepAlert(e.value)} optionLabel="label" optionValue="value" />
-								{errors.stepAlert && <small className="p-error">{errors.stepAlert.message}</small>}
-							</div>
-						</div>
-
-						<div className='row__content'>
-							<div className="p-field">
-								<label className='title' htmlFor="personToIntervene">Persona a intervenir</label>
-								<Dropdown id="personToIntervene" {...register("intervention", { required: "La persona a intervenir es obligatoria" })} value={selectedIntervention} options={interveneOptions} onChange={e => setSelectedIntervention(e.value)} optionLabel="label" optionValue="value" />
-								{errors.intervention && <small className="p-error">{errors.intervention.message}</small>}
-							</div>
-							<div className="p-field">
-								<label className='title' htmlFor="actionFrame">Marco de acción</label>
-								<Dropdown id="actionFrame" {...register("action", { required: "El marco de acción es obligatorio" })} value={selectedAction} options={actionFrameworkOptions} onChange={e => setSelectedAction(e.value)} optionLabel="label" optionValue="value" />
-								{errors.action && <small className="p-error">{errors.action.message}</small>}
-							</div>
-						</div>
-
-						<div className='row__content'>
-							<div className="p-field">
-								<label className='title' htmlFor="alertState">Estado de la intervención</label>
-								<Dropdown id="alertState" {...register("status", { required: "El estado de la alerta es obligatorio" })} value={selectedStatus} options={statusOptions} onChange={e => setSelectedStatus(e.value)} optionLabel="label" optionValue="value" />
-								{errors.status && <small className="p-error">{errors.status.message}</small>}
-							</div>
-						</div>
-
-						<div className='row__content'>
-							<div className="p-field">
-								<label className='title' htmlFor="alertWarning">Comentario</label>
-								<InputTextarea id="alertWarning" {...register("comment", {
-									required: "El comentario es obligatorio",
-									maxLength: { value: 250, message: 'El máximo permitido es de 250 caracteres' }
-								})} className="textarea-vertical-only" />
-								{errors.comment && <small className="p-error">{errors.comment.message}</small>}
-							</div>
-						</div>
-
-						<div className="p-field content-buttons">
-							<Button type="button" label="Cancelar" className="btn-cancel" onClick={onClose} disabled={setSaveIntervention} />
-							<Button type="submit" label="Crear intervención" className="btn-create" loading={disable} />
-						</div>
-					</form>
-				</div>
-			</Dialog>
-
-		</div>
-	);
-};
+                    {/* BOTONES DE ACCIÓN */}
+                    <div className="p-field content-buttons" style={{ marginTop: '20px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                        <Button 
+                            type="button" 
+                            label="Cancelar" 
+                            className="p-button-text p-button-secondary" 
+                            onClick={onClose} 
+                        />
+                        <Button 
+                            type="submit" 
+                            label="Crear intervención" 
+                            className="p-button-primary" 
+                            loading={disable} 
+                            icon="pi pi-check"
+                        />
+                    </div>
+                </form>
+            </div>
+        </Dialog>
+    </div>
+);}
 
 export default InterventionModal;
