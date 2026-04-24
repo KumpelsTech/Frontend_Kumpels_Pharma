@@ -30,12 +30,12 @@ const Alerts = (): JSX.Element => {
 	 * Este efecto realiza una solicitud al endpoint para obtener los datos de alertas y actualiza los estados locales.
 	 */
 	useEffect(() => {
-const fetchAlertData = async () => {
-    // Si sigue dando 400, prueba cambiar 'uuid' por 'patient_id'
-// En Alerts.tsx, dentro del fetchAlertData
-const resp = await fetchData('patients/alerts/get-alerts', 'POST', undefined, { 
-    uuid: userId // Asegúrate de que userId no sea undefined aquí
-} as any);
+		const fetchAlertData = async () => {
+			// Si sigue dando 400, prueba cambiar 'uuid' por 'patient_id'
+			// En Alerts.tsx, dentro del fetchAlertData
+			const resp = await fetchData('patients/alerts/get-alerts', 'POST', undefined, {
+				uuid: userId // Asegúrate de que userId no sea undefined aquí
+			} as any);
 			if (resp && resp.knownIssue.length > 0) {
 				const dataAlert: AlertData[] = resp.knownIssue.map(dat => ({
 					alertCode: dat.uuid,
@@ -61,11 +61,11 @@ const resp = await fetchData('patients/alerts/get-alerts', 'POST', undefined, {
 					alertType: dat.KnownIssueCategory.code,
 					reportDate: dat.identified_date_time,
 					patientName: dat.patient.name,
-					reportedBy: dat.user.name_user,
+					reportedBy: dat.user?.name_user || 'Detección Automática',
 					detectionDate: dat.created_at,
 					details: dat.warning,
-					severity: dat.KnownIssueSeverity.KnownIssueSeverityI18ns[0].display,
-					status: dat.DetectedIssueStatus.DetectedIssueStatusI18ns[0].display,
+					severity: dat.KnownIssueSeverity?.KnownIssueSeverityI18ns?.[0]?.display || 'Riesgo Clínico',
+					status: dat.DetectedIssueStatus?.DetectedIssueStatusI18ns?.[0]?.display || 'Activo',
 					agents: dat.agents,
 					interventions: dat.interventions
 				}));
@@ -139,7 +139,6 @@ const resp = await fetchData('patients/alerts/get-alerts', 'POST', undefined, {
 			<button className="filter-button-export-alerts" onClick={downloadCSV}>
 				<i className="fa-solid fa-file-arrow-down"></i>
 			</button>
-			<span><b>Alertas generadas por el sistema</b></span>
 			<br />
 			<br />
 			{loading ? <p>Loading...</p> : (
@@ -152,7 +151,7 @@ const resp = await fetchData('patients/alerts/get-alerts', 'POST', undefined, {
 				))
 			)}
 			<br />
-			<span style={{ marginLeft: '30px' }}><b>Alertas manuales</b></span>
+			<span style={{ marginLeft: '30px' }}><b>Alertas</b></span>
 			<br />
 			<br />
 			{loading ? <p>Loading...</p> : (
