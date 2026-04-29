@@ -250,10 +250,13 @@ const DetailsPatient = (): JSX.Element => {
                                             </div>
                                             <div className='description'>
                                                 <p>{item.diagnosis_code.translations}</p>
+                                                <small className="status-badge">{item.observations}</small>
                                             </div>
-                                            <div className='extra-column'>
-                                                <p>{item.date_report.toString()}</p>
-                                            </div>
+                                            <p>
+                                                {item.date_report
+                                                    ? `${new Date(item.date_report).getUTCDate()}/${new Date(item.date_report).getUTCMonth() + 1}/${new Date(item.date_report).getUTCFullYear()}`
+                                                    : 'Sin fecha'}
+                                            </p>
                                         </div>
                                     ))}
                             </div>
@@ -274,10 +277,14 @@ const DetailsPatient = (): JSX.Element => {
                                             </div>
                                             <div className='description'>
                                                 <p>{item.diagnosis_code.translations}</p>
+
+                                                <small className="status-badge">{item.observations}</small>
                                             </div>
-                                            <div className='extra-column'>
-                                                <p>{item.date_report.toString()}</p>
-                                            </div>
+                                            <p>
+                                                {item.date_report
+                                                    ? `${new Date(item.date_report).getUTCDate()}/${new Date(item.date_report).getUTCMonth() + 1}/${new Date(item.date_report).getUTCFullYear()}`
+                                                    : 'Sin fecha'}
+                                            </p>
                                         </div>
                                     ))}
                             </div>
