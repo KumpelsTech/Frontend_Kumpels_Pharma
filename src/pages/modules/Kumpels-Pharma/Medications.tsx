@@ -53,9 +53,7 @@ export const Medications = (): JSX.Element => {
 
     // Definición de las columnas para la tabla de todas las prescripciones
     const columnsAllMedications = [
-        { field: 'name', headerName: 'Nombre y presentación' },
-        { field: 'code', headerName: 'Código' },
-        { field: 'potency', headerName: 'Potencia' },
+        { field: 'name', headerName: 'Nombre y potencia', flex: 2, minWidth: 250 },
         { field: 'amount', headerName: 'Cantidad' },
         { field: 'dose', headerName: 'Dosis' },
         { field: 'frecuency', headerName: 'Frecuencia' },
@@ -67,7 +65,7 @@ export const Medications = (): JSX.Element => {
     // Definición de las columnas para la tabla de medicamentos únicos
     const columnsUniqueMedications = [
         { field: 'code', headerName: 'Código medicamento' },
-        { field: 'nameMedication', headerName: 'Nombre' },
+        { field: 'nameMedication', headerName: 'Nombre', flex: 2, minWidth: 250 },
         { field: 'date', headerName: 'Registro reciente' },
         { field: 'alert', headerName: 'Alertas' },
     ];
@@ -156,17 +154,10 @@ export const Medications = (): JSX.Element => {
                         pres
                     );
 
-                    const rawName =
-                        pres?.medication?.name_format;
-
-                    const nombreMedicamento =
-                        rawName &&
-                            String(rawName).trim() !== '' &&
-                            String(rawName).toLowerCase() !== 'null'
-                            ? rawName
-                            : pres?.prescription
-                                ?.unidentified_medication ||
-                            'Sin identificación';
+                    // Dentro del .map de prescriptionsWithMedication
+                    const nombreMedicamento = pres?.medication?.name_format
+                        ? pres.medication.name_format
+                        : (pres?.prescription?.unidentified_medication || 'Sin identificación');
 
                     const potencyValue =
                         pres?.medication?.potency &&
@@ -204,17 +195,17 @@ export const Medications = (): JSX.Element => {
                             pres?.prescription?.dose ||
                             '',
 
-                        frecuency:
-                            pres?.prescription
-                                ?.frecuency || '',
+                        frecuency: pres?.prescription?.frecuency && pres.prescription.frecuency !== '0h'
+                            ? pres.prescription.frecuency
+                            : 'N/A',
 
                         route:
                             pres?.prescription?.route ||
                             '',
 
-                        date:
-                            pres?.prescription
-                                ?.date_start || '',
+                        date: pres?.prescription?.date_start && pres.prescription.date_start !== 'N/D'
+                            ? pres.prescription.date_start
+                            : 'Sin fecha',
 
                         status:
                             pres?.prescription?.status ||
@@ -254,8 +245,9 @@ export const Medications = (): JSX.Element => {
                         code:
                             data.medication_code,
 
-                        nameMedication:
-                            data.name_format,
+                        nameMedication: data.name_format && data.name_format !== 'null'
+                            ? data.name_format
+                            : 'Medicamento no identificado',
 
                         date: data.date,
 
