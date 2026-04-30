@@ -56,9 +56,10 @@ export const Medications = (): JSX.Element => {
         { field: 'name', headerName: 'Nombre y potencia', flex: 2, minWidth: 250 },
         { field: 'amount', headerName: 'Cantidad' },
         { field: 'dose', headerName: 'Dosis' },
-        { field: 'frecuency', headerName: 'Frecuencia' },
+        { field: 'frequency', headerName: 'Frecuencia' }, // Corregido: frequency (con 'q')
         { field: 'route', headerName: 'Vía' },
-        { field: 'date', headerName: 'Fecha' },
+        { field: 'date_start', headerName: 'Fecha inicio' }, // Separado en Fecha inicio
+        { field: 'date_end', headerName: 'Fecha fin' },       // Separado en Fecha fin
         { field: 'status', headerName: 'Estado' },
     ];
 
@@ -81,8 +82,7 @@ export const Medications = (): JSX.Element => {
 
     /**
      * Función generalizada que agrupa los dos llamados para obtener datos de las tablas desde el endpoint especificado
-     * 
-     * @param {Function} fetchFunc - La función de fetch llamadas anteriormente que se van a usar según el llamado especifico tanto para tabla 1 o 2.
+     * * @param {Function} fetchFunc - La función de fetch llamadas anteriormente que se van a usar según el llamado especifico tanto para tabla 1 o 2.
      * @param {string} endpoint - El endpoint de la API desde donde obtener los datos.
      * @param {Function} setData - La función para establecer los datos en el estado.
      * @param {number} page - La página actual de la tabla.
@@ -195,16 +195,28 @@ export const Medications = (): JSX.Element => {
                             pres?.prescription?.dose ||
                             '',
 
-                        frecuency: pres?.prescription?.frecuency && pres.prescription.frecuency !== '0h'
-                            ? pres.prescription.frecuency
+                        // Corregido: mapear 'frequency' en lugar de 'frecuency'
+                        frequency: pres?.prescription?.frequency && pres.prescription.frequency !== '0h'
+                            ? pres.prescription.frequency
                             : 'N/A',
 
                         route:
                             pres?.prescription?.route ||
                             '',
 
-                        date: pres?.prescription?.date_start && pres.prescription.date_start !== 'N/D'
-                            ? pres.prescription.date_start
+                        // Dentro de tu rows = response.prescriptionsWithMedication.map(...)
+
+                        date_start: pres?.prescription?.date_start && pres.prescription.date_start !== 'N/D'
+                            ? (isNaN(Number(pres.prescription.date_start))
+                                ? pres.prescription.date_start  // Si es un string normal (YYYY-MM-DD)
+                                : new Date(Math.round((Number(pres.prescription.date_start) - 25569) * 86400 * 1000)).toLocaleDateString()) // Si es el número de Excel
+                            : 'Sin fecha',
+                        // Dentro de tu rows = response.prescriptionsWithMedication.map(...)
+
+                        date_end: pres?.prescription?.date_start && pres.prescription.date_start !== 'N/D'
+                            ? (isNaN(Number(pres.prescription.date_start))
+                                ? pres.prescription.date_start  // Si es un string normal (YYYY-MM-DD)
+                                : new Date(Math.round((Number(pres.prescription.date_start) - 25569) * 86400 * 1000)).toLocaleDateString()) // Si es el número de Excel
                             : 'Sin fecha',
 
                         status:
@@ -280,6 +292,7 @@ export const Medications = (): JSX.Element => {
             );
         }
     };
+
     useEffect(() => {
         fetchTableData(medicamentosFetch, 'patients/medications/get-all-medications-prescription', setUniqueMedicationsTable, uniqueMedicationsTable.page, uniqueMedicationsTable.pageSize, episodeId || '');
     }, []);
@@ -294,7 +307,7 @@ export const Medications = (): JSX.Element => {
     }, [medicamentosFetch, uniqueMedicationsTable.page, uniqueMedicationsTable.pageSize, episodeId]);
 
     /**
-     * Función para manejar el cambio de página en las tablas
+     * Función para manejar el cambio de página en las tablas   
      * 
      * @param {Function} setTableData - La función para establecer los datos de la tabla en el estado.
      * @returns {Function} - Una función que actualiza el estado de la tabla con los nuevos datos de paginación.
