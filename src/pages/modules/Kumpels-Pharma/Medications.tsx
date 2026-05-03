@@ -210,7 +210,7 @@ export const Medications = (): JSX.Element => {
                             ? (isNaN(Number(pres.prescription.date_start))
                                 ? pres.prescription.date_start  // Si es un string normal (YYYY-MM-DD)
                                 : new Date(Math.round((Number(pres.prescription.date_start) - 25569) * 86400 * 1000)).toLocaleDateString()) // Si es el número de Excel
-                            : 'Sin fecha',
+                            : 'Sin fecha',  
                         // Dentro de tu rows = response.prescriptionsWithMedication.map(...)
 
                         date_end: pres?.prescription?.date_start && pres.prescription.date_start !== 'N/D'

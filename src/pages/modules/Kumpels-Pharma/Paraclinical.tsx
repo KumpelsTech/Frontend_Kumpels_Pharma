@@ -5,6 +5,7 @@ import { CodeBody } from "../../../interfaces/pharma/componentsInterface";
 import { DataParaclinical, FirstTable, SecondTable, ThirdTable } from "../../../interfaces/pharma/paraclinicalInterface";
 import { useUserContext } from "../../../hooks/contextProviderDetailsPatient";
 
+
 const Paraclinical = (): JSX.Element => {
     const { episodeId } = useUserContext();
     const { fetchData, loading } = useFetch<CodeBody, any[]>();
@@ -13,13 +14,18 @@ const Paraclinical = (): JSX.Element => {
     const [rows2, setRows2] = useState<SecondTable[]>([]);
     const [rows3, setRows3] = useState<ThirdTable[]>([]);
 
+    
+
     // --- FUNCIONES DE CÁLCULO EN EL FRONT ---
 
-    const calculateNutritionalValues = (weightStr: string, sizeStr: string, usualStr: string) => {
+    const calculateNutritionalValues = (weightStr: string, sizeStr: string, usualStr: string, prevWeightStr: string) => {
         const weight = parseFloat(weightStr) || 0;
         let sizeCm = parseFloat(sizeStr) || 0;
         const usualW = parseFloat(usualStr) || 0;
+        const prevW = parseFloat(prevWeightStr) || 0; // 🔥 Capturamos el peso anterior
 
+
+        
         // 🔥 FIX: conversión automática m → cm
         if (sizeCm > 0 && sizeCm < 3) {
             sizeCm = sizeCm * 100;
@@ -40,10 +46,11 @@ const Paraclinical = (): JSX.Element => {
             ? Math.sqrt((weight * sizeCm) / 3600).toFixed(2) + " m²"
             : "N/A";
 
-        // % pérdida de peso
-        const wl = (usualW > 0)
-            ? (((usualW - weight) / usualW) * 100).toFixed(1) + " %"
-            : "0 %";
+        let wl = "0.0 %";
+        if (prevW > 0 && weight > 0 && prevW !== weight) {
+            // Positivo = Perdió peso | Negativo = Ganó peso
+            wl = (((prevW - weight) / prevW) * 100).toFixed(1) + " %";
+        }
 
         return { imc, idealW, bsa, wl };
     };
@@ -129,9 +136,25 @@ const Paraclinical = (): JSX.Element => {
                     const newRows2: SecondTable[] = [];
                     const newRows3: ThirdTable[] = [];
 
-                    resp.forEach((vals: any) => {
-                        const nutra = calculateNutritionalValues(vals.currentWeight, vals.size, vals.usualWeight);
+                    // 🔥 Agregamos index y arr para poder mirar el registro anterior
+                    resp.forEach((vals: any, index: number, arr: any[]) => {
+                        
+                        // 🔥 Buscamos el peso del registro anterior
+                        let prevWeight = "0";
+                        if (index + 1 < arr.length) {
+                            // Asume que el backend manda los más recientes primero.
+                            // Compara el de hoy (index 0) con el de ayer (index 1)
+                            prevWeight = arr[index + 1].currentWeight;
+                        } else {
+                            // Si es el primer registro de la historia, la pérdida es 0%
+                            prevWeight = vals.currentWeight;
+                        }
+
+                        // Pasamos prevWeight como el cuarto parámetro
+                        const nutra = calculateNutritionalValues(vals.currentWeight, vals.size, vals.usualWeight, prevWeight);
                         const renal = calculateRenalValues(vals.creatinine, vals.currentWeight);
+
+
 
                         // TABLA 1: ANTROPOMÉTRICOS
                         newRows1.push({

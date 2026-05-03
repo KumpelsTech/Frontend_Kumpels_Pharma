@@ -56,7 +56,7 @@ const CustomTable: React.FC<TableProps> = ({ title, columns, rows, loading }: Ta
         {/* Tooltip que muestra la fecha o "Sin fecha" */}
         <Tooltip
           TransitionComponent={Zoom}
-          title={`${date || 'Sin fecha'}`}
+          title={``}
           placement="top"
         >
           <p>
