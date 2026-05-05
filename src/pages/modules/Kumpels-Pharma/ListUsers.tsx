@@ -227,9 +227,9 @@ const ListUsers = (): JSX.Element => {
     }
   };
 
-// Función para enviar los datos procesados al servidor
-// 1. Cambiamos la lógica para que acepte cualquier estructura de datos (any)
-const sendClinicalData = async (clinicalData: any[]) => {
+  // Función para enviar los datos procesados al servidor
+  // 1. Cambiamos la lógica para que acepte cualquier estructura de datos (any)
+  const sendClinicalData = async (clinicalData: any[]) => {
     // 1. Sacamos el nombre del usuario para el log
     const userName = (authState as any).user?.name || (authState as any).username || 'Usuario QF';
 
@@ -238,108 +238,108 @@ const sendClinicalData = async (clinicalData: any[]) => {
     const resp = await (fetchData as any)('alerts/ingest-excel', 'POST', undefined, {
       data: clinicalData,
       uploadDate: new Date().toISOString(),
-      user: userName 
+      user: userName
     });
 
     if (resp) {
       alert("¡Sincronización Exitosa!\n\nLos datos han sido recibidos por el servidor y están siendo procesados.");
       // Esto refresca la tabla para ver si hay nuevas alertas
-      setPage(0); 
+      setPage(0);
     } else {
       // Si llega aquí es porque el servidor respondió algo distinto a 200/201
       alert("Error al guardar: Verifica la consola del servidor.");
     }
   };
 
-const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-  const file = event.target.files?.[0];
-  if (!file) return;
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
 
-  const reader = new FileReader();
-  reader.onload = async (e) => {
-    try {
-      const arrayBuffer = e.target?.result;
-      const workbook = XLSX.read(arrayBuffer, { type: 'buffer' });
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const arrayBuffer = e.target?.result;
+        const workbook = XLSX.read(arrayBuffer, { type: 'buffer' });
 
-      // 1. Verificación de hojas
-      const requiredSheets = ["Pacientes", "Paraclínicos", "Prescripción"];
-      const missingSheets = requiredSheets.filter(sh => !workbook.SheetNames.includes(sh));
-      
-      if (missingSheets.length > 0) {
-        alert(`No se encontraron las pestañas: ${missingSheets.join(", ")}.\n\nPor favor, verifica que el archivo sea el correcto.`);
-        return;
-      }
+        // 1. Verificación de hojas
+        const requiredSheets = ["Pacientes", "Paraclínicos", "Prescripción"];
+        const missingSheets = requiredSheets.filter(sh => !workbook.SheetNames.includes(sh));
 
-      // 2. Convertir a JSON con valor por defecto para detectar vacíos
-      const rawPacientes: any[] = XLSX.utils.sheet_to_json(workbook.Sheets["Pacientes"], { defval: "" });
-      const rawParaclinicos: any[] = XLSX.utils.sheet_to_json(workbook.Sheets["Paraclínicos"], { defval: "" });
-      const rawPrescripciones: any[] = XLSX.utils.sheet_to_json(workbook.Sheets["Prescripción"], { defval: "" });
-      const idsValidos = new Set(rawPacientes.map(p => p.identification?.toString().trim()));
-
-      let listaErrores: string[] = [];
-
-      // 3. Validación y Cruce de datos
-      const clinicalData = rawPacientes.map((paciente, index) => {
-        const rowNum = index + 2;
-        const id = paciente.identification?.toString().trim();
-
-        // Validar ID del paciente
-        if (!id) {
-          listaErrores.push(`- Fila ${rowNum} (Pacientes): Falta la identificación.`);
+        if (missingSheets.length > 0) {
+          alert(`No se encontraron las pestañas: ${missingSheets.join(", ")}.\n\nPor favor, verifica que el archivo sea el correcto.`);
+          return;
         }
 
-        // Validar Paraclínicos
-        const misParaclinicos = rawParaclinicos.filter(p => p.id_patient?.toString().trim() === id);
-        if (id && misParaclinicos.length === 0) {
-          listaErrores.push(`- Paciente ${id}: No tiene ningún registro en la hoja de Paraclínicos.`);
-        } else {
-          misParaclinicos.forEach(p => {
-            if (!p.current_weight || p.current_weight === "") listaErrores.push(`- Paciente ${id}: Falta el PESO.`);
-            if (!p.creatinine || p.creatinine === "") listaErrores.push(`- Paciente ${id}: Falta la CREATININA.`);
-          });
-        }
+        // 2. Convertir a JSON con valor por defecto para detectar vacíos
+        const rawPacientes: any[] = XLSX.utils.sheet_to_json(workbook.Sheets["Pacientes"], { defval: "" });
+        const rawParaclinicos: any[] = XLSX.utils.sheet_to_json(workbook.Sheets["Paraclínicos"], { defval: "" });
+        const rawPrescripciones: any[] = XLSX.utils.sheet_to_json(workbook.Sheets["Prescripción"], { defval: "" });
+        const idsValidos = new Set(rawPacientes.map(p => p.identification?.toString().trim()));
 
-        // Validar Prescripciones
-        const misPrescripciones = rawPrescripciones.filter(pr => pr.id_patient?.toString().trim() === id);
-        misPrescripciones.forEach(pr => {
-          if (!pr.dose || pr.dose === "") {
-            listaErrores.push(`- Paciente ${id}: Medicina (${pr.kumpels_code || 'S/C'}) no tiene dosis.`);
+        let listaErrores: string[] = [];
+
+        // 3. Validación y Cruce de datos
+        const clinicalData = rawPacientes.map((paciente, index) => {
+          const rowNum = index + 2;
+          const id = paciente.identification?.toString().trim();
+
+          // Validar ID del paciente
+          if (!id) {
+            listaErrores.push(`- Fila ${rowNum} (Pacientes): Falta la identificación.`);
           }
+
+          // Validar Paraclínicos
+          const misParaclinicos = rawParaclinicos.filter(p => p.id_patient?.toString().trim() === id);
+          if (id && misParaclinicos.length === 0) {
+            listaErrores.push(`- Paciente ${id}: No tiene ningún registro en la hoja de Paraclínicos.`);
+          } else {
+            misParaclinicos.forEach(p => {
+              if (!p.current_weight || p.current_weight === "") listaErrores.push(`- Paciente ${id}: Falta el PESO.`);
+              if (!p.creatinine || p.creatinine === "") listaErrores.push(`- Paciente ${id}: Falta la CREATININA.`);
+            });
+          }
+
+          // Validar Prescripciones
+          const misPrescripciones = rawPrescripciones.filter(pr => pr.id_patient?.toString().trim() === id);
+          misPrescripciones.forEach(pr => {
+            if (!pr.dose || pr.dose === "") {
+              listaErrores.push(`- Paciente ${id}: Medicina (${pr.kumpels_code || 'S/C'}) no tiene dosis.`);
+            }
+          });
+
+          return { ...paciente, laboratorios: misParaclinicos, prescripciones: misPrescripciones };
         });
 
-        return { ...paciente, laboratorios: misParaclinicos, prescripciones: misPrescripciones };
-      });
-
         rawPrescripciones.forEach((pr, index) => {
-        const idPres = pr.id_patient?.toString().trim();
-        if (idPres && !idsValidos.has(idPres)) {
-          listaErrores.push(`- Hoja Prescripción (Fila ${index + 2}): El ID ${idPres} no existe en la lista de Pacientes.`);
+          const idPres = pr.id_patient?.toString().trim();
+          if (idPres && !idsValidos.has(idPres)) {
+            listaErrores.push(`- Hoja Prescripción (Fila ${index + 2}): El ID ${idPres} no existe en la lista de Pacientes.`);
+          }
+        });
+        // --- MOSTRAR RESULTADOS AL USUARIO ---
+
+        // ... dentro de handleFileUpload ...
+        if (listaErrores.length > 0) {
+          const mostrarErrores = listaErrores.slice(0, 10).join("\n");
+          const extra = listaErrores.length > 10 ? `\n... y ${listaErrores.length - 10} errores más.` : "";
+          alert(`SE ENCONTRARON ERRORES:\n\n${mostrarErrores}${extra}\n\nCorrige el Excel y vuelve a intentarlo.`);
+        } else {
+          // CAMBIO AQUÍ: En lugar de solo el alert, disparamos la carga
+          const confirmar = window.confirm(`✅ EXCEL VALIDADO:\n- ${clinicalData.length} Pacientes listos.\n\n¿Deseas cargar esta información al sistema ahora mismo?`);
+
+          if (confirmar) {
+            sendClinicalData(clinicalData);
+          }
         }
-      });
-      // --- MOSTRAR RESULTADOS AL USUARIO ---
-      
-  // ... dentro de handleFileUpload ...
-      if (listaErrores.length > 0) {
-        const mostrarErrores = listaErrores.slice(0, 10).join("\n");
-        const extra = listaErrores.length > 10 ? `\n... y ${listaErrores.length - 10} errores más.` : "";
-        alert(`SE ENCONTRARON ERRORES:\n\n${mostrarErrores}${extra}\n\nCorrige el Excel y vuelve a intentarlo.`);
-      } else {
-        // CAMBIO AQUÍ: En lugar de solo el alert, disparamos la carga
-        const confirmar = window.confirm(`✅ EXCEL VALIDADO:\n- ${clinicalData.length} Pacientes listos.\n\n¿Deseas cargar esta información al sistema ahora mismo?`);
-        
-        if (confirmar) {
-          sendClinicalData(clinicalData);
-        }
+
+      } catch (error) {
+        alert("ERROR CRÍTICO:\nHubo un fallo técnico al intentar leer el archivo. Asegúrate de que no esté protegido con contraseña o dañado.");
       }
+    };
 
-    } catch (error) {
-      alert("ERROR CRÍTICO:\nHubo un fallo técnico al intentar leer el archivo. Asegúrate de que no esté protegido con contraseña o dañado.");
-    }
+    reader.readAsArrayBuffer(file);
+    event.target.value = "";
   };
-
-  reader.readAsArrayBuffer(file);
-  event.target.value = "";
-};
 
   // Renderizado del componente
   return (
@@ -393,46 +393,46 @@ const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
               <CustomFilter columns={columnsFilter} onApplyFilters={handleApplyFilters} onExportData={exportToCsvData} />
             </div>
 
-            <DataTable value={data} removableSort tableStyle={{ minWidth: '40rem', border: '1px solid #f5f5f5', fontSize: '.8rem' }} size='normal'>
-              <Column field="status" header="Estado" body={(rowData: tableListPatient) => (
-                loading ? renderSkeleton() : (
-                  <span style={{
-                    borderRadius: '50%',
-                    backgroundColor: rowData.isActive ? '#48C140' : '#E13939',
-                    height: '12px',
-                    width: '12px',
-                    display: 'inline-block',
-                  }}></span>
-                )
-              )} style={{ textAlign: 'center' }} headerStyle={{ backgroundColor: '#f5f5f5', color: '#333', fontWeight: 'bold' }} />
+            {/* 1. Agrega este bloque justo antes del DataTable para activar el cursor y el hover */}
+            <style>
+              {`
+    .clickable-row {
+      cursor: pointer !important;
+      transition: background-color 0.2s ease;
+    }
+    .clickable-row:hover {
+      background-color: #f0f4f8 !important; /* Un azul muy claro para indicar selección */
+    }
+    /* Evita que los botones de asignación disparen el clic de la fila */
+    .stop-propagation {
+      cursor: default;
+    }
+  `}
+            </style>
 
-              <Column
-                header="Detalle"
-                body={(rowData: tableListPatient) => (
-                  loading ? (
-                    <Skeleton width="100%" height="20px" />
-                  ) : (
-                    rowData.code ? (
-                      <span
-                        onClick={() => handleDetailClick(rowData.patient_code, rowData.code)}
-                        style={{
-                          fontSize: '1.5rem',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          justifyContent: 'center',
-                          padding: '10px',
-                          borderRadius: '10px'
-                        }}
-                      >
-                        <i className="fa-solid fa-clipboard-user"></i>
-                      </span>
-                    ) : (
-                      <div style={{ fontSize: '0.8rem', color: '#f28482', textAlign: 'center' }}>Sin servicio médico disponible</div>
-                    )
-                  )
-                )}
-              />
-
+            <DataTable
+              value={data}
+              removableSort
+              tableStyle={{
+                minWidth: '40rem',
+                border: '1px solid #f5f5f5',
+                fontSize: '.8rem'
+              }}
+              size='normal'
+              // --- LÓGICA DE NAVEGACIÓN ---
+              onRowClick={(e) => {
+                const rowData = e.data as tableListPatient;
+                if (rowData.code) {
+                  handleDetailClick(rowData.patient_code, rowData.code);
+                }
+              }}
+              // --- ASIGNACIÓN DE LA CLASE CSS ---
+              rowClassName={(rowData) => ({
+                'clickable-row': rowData.code
+              })}
+            >
+              {/* No olvides envolver tus componentes de Asignación en un div con e.stopPropagation() 
+      como te mostré antes, para que al asignar no se abra el detalle por error */}
               <Column field="identification" sortable header="Identificación" style={{ width: '10%' }} body={(rowData: tableListPatient) => (
                 loading ? renderSkeleton() : rowData.identification
               )} />
