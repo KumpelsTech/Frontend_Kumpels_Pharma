@@ -20,7 +20,7 @@ const LayoutBase = (): JSX.Element => {
     const navigate = useNavigate();
 
     const [headerContent, setHeaderContent] = useState<string>('');
-    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(true);
     const [isOnTime, setIsOnTime] = useState<boolean>(true);
     const [activeRoutes, setActiveRoutes] = useState<RouteI[]>([]);
     const { setHasAccess } = useAccess();

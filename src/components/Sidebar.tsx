@@ -5,39 +5,24 @@ import AuthContext from '../hooks/auth/authContextProvider';
 import { useFetch } from '../hooks/useFetch';
 import { RouteI } from '../interfaces/routesIterface';
 
-/**
- * Sidebar Componente para la barra lateral de navegación.
- * @param {SidebarProps} props - Props para el componente Sidebar.
- */
 const Sidebar: React.FC<SidebarProps> = ({ isSidebarCollapsed, routes }: SidebarProps) => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [opacity, setOpacity] = useState<number>(1);
-  const [maxWidth, setMaxWidth] = useState<string>('');
+  const [opacity, setOpacity] = useState<number>(0); // Inicia en 0 (escondido)
+  const [maxWidth, setMaxWidth] = useState<string>('50px'); // Inicia en 50px (reducido)
 
-  const { fetchData } = useFetch<{}, {}>();
+  const { fetchData } = useFetch<{}, { search?: string }>();
   const { globalLogOutDispatch } = useContext(AuthContext);
 
-  // Cargar el estado de colapso desde localStorage
+  // Sincronizar estilos internos cuando la prop cambia (sin localStorage)
   useEffect(() => {
-    const storedSidebarState = localStorage.getItem('isSidebarCollapsed');
-    if (storedSidebarState !== null) {
-      const isCollapsed = JSON.parse(storedSidebarState);
-      setMaxWidth(isCollapsed ? '50px' : '250px');
-      setOpacity(isCollapsed ? 0 : 1);
-    }
-  }, []);
-
-  // Guardar el estado del sidebar en localStorage al cambiar `isSidebarCollapsed`
-  useEffect(() => {
-    localStorage.setItem('isSidebarCollapsed', JSON.stringify(isSidebarCollapsed));
     if (isSidebarCollapsed) {
       setOpacity(0);
       setMaxWidth('50px');
     } else {
-      setMaxWidth('250px'); // Mantener el tamaño en '250px'
       setOpacity(1);
+      setMaxWidth('250px');
     }
   }, [isSidebarCollapsed]);
 
@@ -67,17 +52,12 @@ const Sidebar: React.FC<SidebarProps> = ({ isSidebarCollapsed, routes }: Sidebar
 
   return (
     <>
-      {/* Sección de controles */}
       <section className="controls">
         <div className='controls__img'>
-          <img
-            src={getLogoSrc()}
-            alt="Logo de Kumpels Pharma"
-          />
+          <img src={getLogoSrc()} alt="Logo" />
         </div>
       </section>
 
-      {/* Sección de opciones de navegación */}
       <section className="options" style={{ transition: 'max-width 0.3s ease' }}>
         <ul className="options__list">
           {routes.map(({ name, path, icon, isOption }: RouteI) => {
@@ -107,8 +87,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isSidebarCollapsed, routes }: Sidebar
       <section className="options__end options__list" style={{ maxWidth, transition: 'max-width 0.3s ease' }}>
         <li className={` ${!isSidebarCollapsed ? "list__option" : 'list__option__reduce'}`} onClick={handleLogout}>
           <i className='fa-solid fa-right-from-bracket'></i>
-          <span style={{ opacity, transition: 'opacity 0.3s ease', whiteSpace: 'nowrap' }}>Cerrar sesión</span>
-          <div></div>
+          <span style={{ opacity, transition: 'opacity 0.3s ease', whiteSpace: 'nowrap' }}>{!isSidebarCollapsed && "Cerrar sesión"}</span>
         </li>
       </section>
     </>
