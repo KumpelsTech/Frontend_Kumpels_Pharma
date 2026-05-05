@@ -63,6 +63,10 @@ const DetailsPatient = (): JSX.Element => {
 
     }, [location.pathname, navigate]);
 
+    console.log("Valor exacto de alerts:", userData?.alerts);
+    console.log("Tipo de dato de alerts:", typeof userData?.alerts);
+    console.log("Resultado del parseInt:", parseInt(userData?.alerts as string));
+
     /**
      * Maneja el cambio de pestaña.
      * @param newValue Nuevo valor de índice para la pestaña activa
@@ -160,7 +164,7 @@ const DetailsPatient = (): JSX.Element => {
             content = 'Muy alto';
             background = '#E13939';
             color = '#FFF';
-        } else if (numAlerts > 1 && numAlerts <= 9) {
+        } else if (numAlerts >= 1 && numAlerts <= 9) {
             content = 'Medio';
             background = '#FFC728';
             color = '#FFF';
