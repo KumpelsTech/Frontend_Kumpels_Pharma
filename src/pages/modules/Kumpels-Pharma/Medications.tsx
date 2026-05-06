@@ -210,7 +210,7 @@ export const Medications = (): JSX.Element => {
                             ? (isNaN(Number(pres.prescription.date_start))
                                 ? pres.prescription.date_start  // Si es un string normal (YYYY-MM-DD)
                                 : new Date(Math.round((Number(pres.prescription.date_start) - 25569) * 86400 * 1000)).toLocaleDateString()) // Si es el número de Excel
-                            : 'Sin fecha',  
+                            : 'Sin fecha',
                         // Dentro de tu rows = response.prescriptionsWithMedication.map(...)
 
                         date_end: pres?.prescription?.date_start && pres.prescription.date_start !== 'N/D'
@@ -250,26 +250,28 @@ export const Medications = (): JSX.Element => {
             // =====================================================
             // TABLA MEDICAMENTOS ÚNICOS
             // =====================================================
+            // =====================================================
+            // TABLA MEDICAMENTOS ÚNICOS (Dentro de fetchTableData)
+            // =====================================================
             else {
-
                 rows = (response || []).map(
                     (data: any) => ({
-                        code:
-                            data.medication_code,
+                        // AGREGAR ESTA LÍNEA: La tabla necesita un ID único por fila
+                        id: data.row_number_act || data.code || Math.random(),
 
-                        nameMedication: data.name_format && data.name_format !== 'null'
-                            ? data.name_format
+                        code: data.code, // Usamos 'code' porque así viene de tu SQL nuevo
+
+                        nameMedication: data.nameMedication && data.nameMedication !== 'null'
+                            ? data.nameMedication
                             : 'Medicamento no identificado',
 
                         date: data.date,
 
-                        alert:
-                            data.total_alerts
+                        alert: data.alert // Usamos 'alert' porque así viene de tu SQL nuevo
                     })
                 );
 
-                totalRecords =
-                    response[0]?.total_records || 0;
+                totalRecords = response[0]?.total_records || 0;
             }
 
             console.log(

@@ -500,38 +500,54 @@ const ListUsers = (): JSX.Element => {
                 headerStyle={{ backgroundColor: '#f5f5f5', color: '#333', fontWeight: 'bold' }}
                 body={(rowData: tableListPatient) => {
                   let backgroundColor = '#fff';
-                  let border = '#fff';
+                  let label = '';
+
+                  // Determinamos el nivel de alerta
                   switch (true) {
                     case rowData.alerts >= 10:
                       backgroundColor = '#E13939';
+                      label = 'Peligroso';
                       break;
                     case rowData.alerts > 1 && rowData.alerts <= 9:
                       backgroundColor = '#FFC728';
+                      label = 'Moderado';
                       break;
                     default:
                       backgroundColor = '#48C140';
+                      label = 'Normal';
                       break;
                   }
-                  return (
-                    loading ? renderSkeleton() : (
-                      <div style={{
+
+                  return loading ? (
+                    renderSkeleton()
+                  ) : (
+                    <div
+                      onClick={(e) => {
+                        e.stopPropagation(); 
+                        setUserId(rowData.patient_code);
+                        setEpisodeId(rowData.code);
+
+                        navigate(`/details-patient/alerts`);
+                      }}
+                      style={{
                         margin: '0 auto',
                         textAlign: 'center',
-                        maxWidth: '25px',
-                        height: '25px',
+                        minWidth: '130px',
+                        padding: '6px 12px',
                         background: backgroundColor,
-                        border: border,
-                        borderRadius: '50%',
-                        padding: '4px',
+                        borderRadius: '20px',
                         fontWeight: '600',
                         color: '#fff',
                         display: 'flex',
                         alignItems: 'center',
-                        justifyContent: 'center'
-                      }}>
-                        {rowData.alerts}
-                      </div>
-                    )
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        fontSize: '0.85rem',
+                        boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                      }}
+                    >
+                      {`${label} (${rowData.alerts})`}
+                    </div>
                   );
                 }}
               />
