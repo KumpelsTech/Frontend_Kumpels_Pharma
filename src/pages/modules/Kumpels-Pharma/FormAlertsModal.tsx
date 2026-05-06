@@ -98,57 +98,56 @@ const FormAlertsModal: React.FC<PropsComponent> = ({ visible, onClose, episode_i
     // 2. CARGA DE MEDICAMENTOS (AGENTES DE RIESGO)
     // FormAlertsModal.tsx - useEffect de carga de medicamentos
     useEffect(() => {
-        // 1. Definimos la prioridad: Primero el ID que viene por props, 
-        // luego el episodio del contexto, y al final el usuario.
-        const idValido = episode_id || episode_id || userId;
+    // Priorizamos el episode_id que viene por props
+    const idValido = episode_id || userId;
 
-        // 2. SOLO si idValido es un STRING (no null ni undefined)
-        if (visible && typeof idValido === 'string' && idValido.length > 0) {
+    if (visible && idValido) {
+        const getPres = async () => {
+            try {
+                console.log("🚀 Buscando medicamentos para ID:", idValido);
+                
+                const resp = await medicamentosFetch(
+                    'patients/medications/get-all-prescription',
+                    'POST',
+                    undefined,
+                    {
+                        'page': 1,
+                        'pageSize': 1000,
+                        'uuid': idValido
+                    } as any
+                );
 
-            const getPres = async () => {
-                try {
-                    console.log("🚀 DISPARANDO FETCH CON ID:", idValido);
+                const data: any = resp;
 
-                    // 1. Recibimos la respuesta (aquí TS cree que es un array)
-                    const resp = await medicamentosFetch(
-                        'patients/medications/get-all-prescription',
-                        'POST',
-                        undefined,
-                        {
-                            'page': 1,
-                            'pageSize': 1000,
-                            'uuid': idValido
-                        } as any
-                    );
+                // VALIDACIÓN DE ESTRUCTURA
+                // Si la API devuelve el objeto con prescriptionsWithMedication:
+                const listado = data?.prescriptionsWithMedication || (Array.isArray(data) ? data : []);
 
-                    // 2. 🚀 EL TRUCO: Creamos una constante con tipo 'any' para saltarnos la restricción de TS
-                    const data: any = resp;
+                if (listado.length > 0) {
+                    const agents = listado.map((item: any) => {
+                        // Adaptamos según si la respuesta es plana o anidada
+                        const name = item.nameMedication || item.medication?.name_format || 'Medicamento desconocido';
+                        const code = item.code || item.prescription?.code_medication || item.medication_code || 'S/C';
+                        const id = item.medication_id || item.medication?.id || item.value;
 
-                    // 3. Ahora usamos 'data' en lugar de 'resp'
-                    if (data && data.prescriptionsWithMedication && Array.isArray(data.prescriptionsWithMedication)) {
+                        return {
+                            label: `${name} (${code})`,
+                            value: id // Este es el ID que se guardará en la DB
+                        };
+                    });
 
-                        const agents = data.prescriptionsWithMedication.map((item: any) => ({
-                            // Usamos optional chaining (?.) por seguridad
-                            label: `${item.medication?.name_format || 'Sin nombre'} - ${item.medication?.atc_code || 'S/C'}`,
-                            value: item.prescription?.code_medication || item.prescription?.id
-                        }));
-
-                        console.log("✅ AGENTES MAPEADOS CON ÉXITO:", agents);
-                        setSuggAgent(agents);
-
-                    } else {
-                        console.warn("⚠️ Estructura de respuesta no reconocida o vacía:", data);
-                        setSuggAgent([]);
-                    }
-                } catch (err) {
-                    console.error("❌ ERROR CRÍTICO EN LA PETICIÓN:", err);
+                    console.log("✅ Agentes cargados:", agents);
+                    setSuggAgent(agents);
+                } else {
+                    setSuggAgent([]);
                 }
-            };
-            getPres();
-        } else if (visible) {
-            console.warn("Aún no tenemos el UUID, esperando al contexto...");
-        }
-    }, [visible, episode_id, episode_id, userId]); // Escuchamos todos los cambios
+            } catch (err) {
+                console.error("❌ Error cargando medicamentos:", err);
+            }
+        };
+        getPres();
+    }
+}, [visible, episode_id, userId]);
 
     const onSubmit: SubmitHandler<IFormInputs> = async (data) => {
         const formattedAgents = Array.isArray(data.alertRiskAgent)
